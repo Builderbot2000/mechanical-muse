@@ -1,7 +1,7 @@
 # Mechanical Muse: specification
 
-**Version:** 0.2.1 (2026-12-08)
-**Status:** Stage 1 of 6 is built (§14). The earlier prototype on DeepSeek Harness (dsh) is retired; git tag `dsh-prototype` keeps it.
+**Version:** 0.2.2 (2026-12-08)
+**Status:** Stages 1 and 4 of 6 are built (§14), and tested on a fake API only. The earlier prototype on DeepSeek Harness (dsh) is retired; git tag `dsh-prototype` keeps it.
 
 | Where | What |
 |---|---|
@@ -177,7 +177,7 @@ style guide ──────────────→ Writer → attempt
      └── Evaluator ← attempt beside the real passage
 ```
 
-It repeats with new passages until the guide stops improving the attempts. Story cards are left out.
+After each change to the guide, the writer starts the passage again from the notes. The change stays only if the new attempt is closer to the real passage. It moves on to new passages until three in a row bring no improvement. Story cards are left out.
 
 **2. Writing, scene by scene.** Planner → brief → writer → evaluator. The evaluator's notes go straight back to the writer, until it accepts the draft or the round limit is reached. Then the facts are checked, the scene is saved, and the records and style guide are updated.
 
@@ -186,9 +186,9 @@ It repeats with new passages until the guide stops improving the attempts. Story
 **Rules:**
 - **The evaluator owns the style guide** [LOP-04]. It starts empty, only the evaluator edits it, and it has a size limit, so weak advice must be replaced. It becomes the project's voice cards.
 - **Lessons carry forward.** If a flaw returns, the evaluator sees that its advice failed and must change it.
-- **Rewrites earn their place** [LOP-06]. The evaluator compares old and new without labels, and the closer one survives.
+- **Rewrites earn their place** [LOP-06]. The evaluator compares old and new without labels, in both orders. The new one must win both, or the old one stays. A version with fewer contradictions wins without a comparison.
 - **Code makes no style judgments** [LOP-10]. It moves files, enforces limits, checks that quotes are real, and logs.
-- **Starting limits:** 12 practice passages with 2 rewrites each; 4 rewrites per scene.
+- **Starting limits:** 12 practice passages with 2 guide changes each; 4 rewrites per scene.
 
 ## 10. Story records
 
@@ -212,10 +212,10 @@ Every quote from an earlier scene carries an anchor, such as `ch03/s02 "You'll h
 | Cards and context assembly | `engine/src/cards.ts`, `sources.ts`, `packet.ts` | Built |
 | DeepSeek client and spend limits | `engine/src/client.ts`, `limits.ts` | Built; tested on a fake API only |
 | Planner, writer, continuity checker, record keeper | `engine/src/pipeline.ts`, `prompts/` | Built; tested on a fake API only |
-| Scoring arithmetic | `engine/src/score.ts` | Built; the judge itself is not |
+| Evaluator, practice, style guide | `engine/src/evaluator.ts`, `practice.ts` | Built; tested on a fake API only |
+| Judge and scoring | `engine/src/judge.ts`, `score.ts` | Built; not yet run by anything |
 | Coordinator | | Not started. Until then the pipeline writes the work orders |
-| Evaluator | | Not started. The pipeline has a slot for it; **until it is filled, nothing checks style** |
-| Story setup, note-taker, judge | `prompts/experiment/` has prototype prompts | Not started |
+| Story setup, experiment runner | `prompts/experiment/` has a prototype prompt | Not started |
 
 An agent's **recipe**, in its preset, is the complete list of what it sees. A name ending in `?` may be left out when space runs out. Fixed cards are added for the roles they name, even where the recipe has no cards.
 
@@ -248,6 +248,6 @@ If the evaluator misses something, the fix is to how the evaluator works, not to
 | **1. Foundation** (built) | Projects, presets, cards, context assembly, DeepSeek client with limits | Packets are exact and repeatable in free tests |
 | **2. App** | Managing projects, presets and cards; packet preview | A user can set up a project without editing files |
 | **3. Coordinator** | Work orders, scene pipeline, records | A chapter runs end to end on the fake API |
-| **4. Evaluator loop** | Practice, rewriting, style guide, judge | The loop runs on the fake API |
+| **4. Evaluator loop** (built) | Practice, rewriting, style guide, judge | The loop runs on the fake API |
 | **5. Pilot** | One paid, unattended chapter | Cost is known and the judge is checked |
 | **6. Experiment** | Three or more chapters | The GOAL.md question is answered |

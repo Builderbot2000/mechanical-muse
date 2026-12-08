@@ -55,7 +55,7 @@ One fixed rule, for any book: never sexualize a character who is a minor.
 | Stage | What | State |
 |---|---|---|
 | 1. Plumbing | One paid demo scene, planner and drafter, on the dsh prototype | Passed 2026-12-08 (T-09) |
-| 2. Pilot | One unattended chapter on the new engine; shows cost and whether the judge can be trusted | Waits for the engine (SPEC.md §14, stages 1–4) |
+| 2. Pilot | One unattended chapter on the new engine; shows cost and whether the judge can be trusted | Waits for story setup and the experiment runner |
 | 3. Experiment | Three or more chapters | Waits for the pilot |
 
-The engine's foundation is built; the coordinator and the evaluator are next. The prototype's experiment runner was removed with dsh, so the runner and its harness fingerprint must be rebuilt before the pilot.
+The engine's foundation, evaluator loop and judge are built, on a fake API. The prototype's experiment runner was removed with dsh, so the runner, its harness fingerprint and story setup must be rebuilt before the pilot. The coordinator is not needed for it: the pipeline writes the work orders.

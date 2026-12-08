@@ -6,7 +6,7 @@ import { type Part, SOURCES } from './sources.ts'
 /** What the coordinator wants done, and with what. */
 export interface WorkOrder {
   agent: AgentName
-  /** Scene id, e.g. ch01/s01. */
+  /** Scene id, e.g. ch01/s01, or practice/p01. */
   scene: string
   /** Kinds of work involved, such as dialogue or rewrite. */
   kinds?: string[]
@@ -16,6 +16,12 @@ export interface WorkOrder {
   records?: string[]
   /** Instructions, in place of the agent's usual task. */
   task?: string
+  /** Practice: the real passage being worked on. The writer never gets it as an example. */
+  passage?: string
+  /** Which turn of the real passages to use. Default: the scene's place in the book. */
+  turn?: number
+  /** Why the agent's last answer could not be used. */
+  rejected?: string
 }
 
 export interface Packet {
@@ -66,7 +72,9 @@ function assemble(project: Project, order: WorkOrder): Packet {
   // 2-3. Cards: chosen, and conflicts resolved. Fixed cards reach an agent whose recipe has no cards.
   const kinds = (order.kinds ?? []).map((k) => k.toLowerCase())
   const all = loadCards(project).filter((c) => c.fixed || has('cards'))
-  const { cards, omitted } = selectCards(all, { role: agent.role, kinds, named: order.cards ?? [], tiers: config.tiers, tokens: (t) => project.tokens(t) })
+  // Practice is not about this book.
+  const tiers = order.passage ? { ...config.tiers, story: { ...config.tiers.story, on: false } } : config.tiers
+  const { cards, omitted } = selectCards(all, { role: agent.role, kinds, named: order.cards ?? [], tiers, tokens: (t) => project.tokens(t) })
 
   // Every piece, in recipe order.
   let found: Dossier | undefined
@@ -84,7 +92,7 @@ function assemble(project: Project, order: WorkOrder): Packet {
   }
   for (const r of recipe) {
     if (r.name === 'cards') addCards(false)
-    else if (r.name === 'passages') for (const p of pickPassages(project, order.scene, kinds)) add('passages', r.where, { ...p, tag: 'real-passage' })
+    else if (r.name === 'passages') for (const p of pickPassages(project, order, kinds)) add('passages', r.where, { ...p, tag: 'real-passage' })
     else {
       const parts = SOURCES[r.name]({ project, order, dossier }).filter((p) => p.text.trim())
       if (!parts.length) omitted.push({ source: r.name, why: 'there is nothing in it' })
@@ -128,12 +136,14 @@ function assemble(project: Project, order: WorkOrder): Packet {
   }
 }
 
-function pickPassages(project: Project, scene: string, kinds: string[]): Part[] {
-  const pools = loadPassages(project)
-  const matching = kinds.flatMap((k) => (pools.has(k) ? [pools.get(k)!] : []))
-  const place = project.order().indexOf(scene)
+function pickPassages(project: Project, order: WorkOrder, kinds: string[]): Part[] {
+  // The evaluator reads from the far end, so it mostly compares with passages the writer was not shown.
+  const arrange = <T>(list: T[]) => (project.config.agents[order.agent].role === 'evaluator' ? list.toReversed() : list)
+  const pools = new Map([...loadPassages(project)].map(([kind, list]) => [kind, arrange(list.filter((p) => p.source !== order.passage))]))
+  const matching = kinds.flatMap((k) => (pools.get(k)?.length ? [pools.get(k)!] : []))
+  const place = project.order().indexOf(order.scene)
   // With none of the right kind, any real passage is better than none.
-  return rotatePick(matching.length ? matching : [[...pools.values()].flat()], project.config.passages, place === -1 ? project.order().length : place)
+  return rotatePick(matching.length ? matching : [[...pools.values()].flat()], project.config.passages, order.turn ?? (place === -1 ? project.order().length : place))
 }
 
 /** Short listing for logs and the command line. */

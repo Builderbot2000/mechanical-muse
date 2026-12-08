@@ -10,27 +10,17 @@ import {
   listProposals,
   modesFromBrief,
   recordApproval,
-  recordRun,
   renderIssues,
   renderProposals,
 } from '../../core/src/index.ts'
-import { type AgentResult, runAgent } from './agent.ts'
-import type { DeepSeekClient } from './client.ts'
+import type { AgentResult } from './agent.ts'
+import { loadPassages, writeGuide } from './cards.ts'
+import { evaluate, isCloser } from './evaluator.ts'
 import type { Usage } from './limits.ts'
-import { type WorkOrder, buildPacket, renderPacket } from './packet.ts'
-import { allTools } from './tools.ts'
+import { type Host, extractJson, runOrder, usageText } from './order.ts'
 
 export const STAGES = ['planner', 'writer', 'scene', 'records'] as const
 export type Stage = (typeof STAGES)[number]
-
-export interface SceneHost {
-  client: DeepSeekClient
-  /** Ask the user. Called only for approvals that are switched on. */
-  approve(what: keyof Project['config']['approvals'], question: string, detail: string): Promise<boolean>
-  log(line: string): void
-  /** The evaluator's slot (SPEC §9). Its notes go straight to the writer. */
-  evaluate?(draft: string, round: number): Promise<{ accept: boolean; notes: string }>
-}
 
 export interface SceneResult {
   status: 'done' | 'stopped' | 'declined'
@@ -40,66 +30,11 @@ export interface SceneResult {
   usage: Usage
 }
 
-export function extractJson(text: string): unknown {
-  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/)
-  const raw = fenced ? fenced[1] : text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)
-  try {
-    return JSON.parse(raw)
-  } catch {
-    return undefined
-  }
-}
-
-function usageText(u: Usage): string {
-  return `${u.input} in (+${u.cacheRead} cached) / ${u.output} out (${u.reasoning} reasoning) tokens in ${u.calls} call(s)`
-}
-
-/** Build the packet, log it, and run the agent on it. Refused orders and unfinished answers are errors. */
-export async function runOrder(project: Project, order: WorkOrder, host: SceneHost, round?: number): Promise<AgentResult> {
-  const packet = buildPacket(project, order)
-  if (!packet.ok) throw new Error(`Order refused: ${packet.reason}`)
-  host.log(renderPacket(packet))
-  project.write(`log/packets/${packet.id}.json`, JSON.stringify(packet.messages, null, 2) + '\n')
-  const { model, effort, maxOutput, tools } = project.config.agents[order.agent]
-  const available = allTools(project, order.scene)
-  const started = Date.now()
-  const record = (result: string, res?: AgentResult) =>
-    recordRun(project, order.scene, {
-      agent: order.agent,
-      ...(round === undefined ? {} : { round }),
-      packet: packet.id,
-      included: packet.included,
-      omitted: packet.omitted,
-      tokens: packet.tokens,
-      model,
-      usage: res?.usage,
-      startedAt: new Date(started).toISOString(),
-      durationMs: Date.now() - started,
-      result,
-    })
-  let res: AgentResult
-  try {
-    const given = tools.map((name) => available.find((t) => t.name === name) ?? raise(`${order.agent} has an unknown tool "${name}"`))
-    res = await runAgent(host.client, { model, effort, maxTokens: maxOutput, messages: packet.messages, tools: given })
-  } catch (e) {
-    record(`error: ${(e as Error).message}`)
-    throw e
-  }
-  record(res.stopReason, res)
-  host.log(`  → ${order.agent}: ${res.stopReason}, ${res.text.length} chars, ${usageText(res.usage)}, ${(res.durationMs / 1000).toFixed(1)}s`)
-  if (res.stopReason !== 'completed') throw new Error(`${order.agent} did not complete (${res.stopReason})`)
-  return res
-}
-
-function raise(message: string): never {
-  throw new Error(message)
-}
-
 /**
  * One scene: planner → writer → check and rewrite → save → records. If it fails
  * or hits a limit, everything so far stays in work/ and log/.
  */
-export async function runScene(project: Project, scene: string, host: SceneHost, opts: { stopAfter?: Stage } = {}): Promise<SceneResult> {
+export async function runScene(project: Project, scene: string, host: Host, opts: { stopAfter?: Stage } = {}): Promise<SceneResult> {
   if (!new RegExp(`^${SCENE_ID.source}$`).test(scene)) throw new Error(`"${scene}" is not a scene id like ch01/s01`)
   let fatal = 0
   let rewrites = 0
@@ -120,7 +55,7 @@ export async function runScene(project: Project, scene: string, host: SceneHost,
 
   try {
     // 1. Plan. Leftovers from an earlier attempt must not pass for this one's.
-    for (const f of ['brief.md', 'notes.md', 'proposed']) project.remove(`work/${f}`)
+    for (const f of ['brief.md', 'notes.md', 'evaluations.md', 'proposed']) project.remove(`work/${f}`)
     await runOrder(project, { agent: 'planner', scene }, host)
     const brief = project.readOr('work/brief.md')
     if (!brief) throw new Error('The planner finished without writing a brief')
@@ -132,20 +67,33 @@ export async function runScene(project: Project, scene: string, host: SceneHost,
     prose(await runOrder(project, { agent: 'writer', scene, kinds }, host))
     if (opts.stopAfter === 'writer') return finish('stopped', 'Stopped after the writer')
 
-    // 3. Check, and rewrite until nothing is wrong or the limit is reached.
+    // 3. Check, and rewrite until nothing is wrong or the limit is reached. A rewrite replaces the draft only if it is better.
+    const evaluating = project.config.evaluator && loadPassages(project).size > 0
+    if (!evaluating) host.log(`WARNING: nothing checks style (${project.config.evaluator ? 'there are no real passages to compare with' : 'the evaluator is switched off'})`)
+    let guide: string | undefined
+    let best = await checkFacts(project, scene, host, 0)
     for (let round = 0; ; round++) {
-      const [check, verdict] = await Promise.all([runOrder(project, { agent: 'continuity', scene }, host, round), host.evaluate?.(project.read('work/draft.md'), round)])
-      const issues = (extractJson(check.text) as { issues?: { severity?: string }[] } | undefined)?.issues
-      // An unreadable check is not a clean one.
-      if (!Array.isArray(issues)) host.log('  WARNING: the continuity check is not readable JSON; counted as a fatal issue')
-      fatal = Array.isArray(issues) ? issues.filter((i) => i?.severity === 'fatal').length : 1
-      host.log(`  check ${round + 1}: ${fatal} fatal continuity issue(s)${verdict ? `; evaluator ${verdict.accept ? 'accepts' : 'wants changes'}` : ''}`)
-      const notes = [...(!Array.isArray(issues) || issues.length ? [`# Continuity\n${check.text.trim()}`] : []), ...(verdict?.notes ? [`# Evaluator\n${verdict.notes.trim()}`] : [])]
-      project.write('work/notes.md', notes.join('\n\n') + '\n')
+      fatal = best.fatal
+      const verdict = evaluating ? await evaluate(project, { agent: 'evaluator', scene, kinds }, host, round) : undefined
+      guide = verdict?.guide ?? guide
+      host.log(`  round ${round + 1}: ${fatal} fatal continuity issue(s)${verdict ? `; evaluator ${verdict.accept ? 'accepts' : 'wants changes'}` : ''}`)
+      const notes = [best.notes && `# Continuity\n${best.notes}`, verdict?.notes && `# Evaluator\n${verdict.notes}`]
+      project.write('work/notes.md', notes.filter(Boolean).join('\n\n') + '\n')
       if (fatal === 0 && (verdict?.accept ?? true)) break
       if (rewrites >= project.config.rewrites) break
       prose(await runOrder(project, { agent: 'rewriter', scene, kinds: [...kinds, 'rewrite'] }, host, round))
       rewrites++
+      const next = await checkFacts(project, scene, host, round + 1)
+      // Until the new version has won, the draft is the old one.
+      project.write('work/draft.md', best.draft)
+      const better = next.fatal !== fatal ? next.fatal < fatal : !evaluating || (await isCloser(project, { agent: 'comparer', scene, kinds }, host, best.draft, next.draft, round))
+      const result = better ? 'kept' : `set aside: it ${next.fatal > fatal ? 'contradicts the story' : 'was no closer to the author'}. The draft is still the version these notes were about`
+      host.log(`  rewrite ${rewrites}: ${result}`)
+      project.write('work/evaluations.md', `${project.readOr('work/evaluations.md')}## Round ${round + 1}\n${verdict?.notes || '(no notes)'}\n\nThe rewrite was ${result}.\n\n`)
+      if (better) {
+        best = next
+        project.write('work/draft.md', best.draft)
+      }
     }
     if (fatal) host.log(`WARNING: ${fatal} fatal continuity issue(s) remain; see work/notes.md`)
 
@@ -153,6 +101,7 @@ export async function runScene(project: Project, scene: string, host: SceneHost,
     if (!(await approved('scene', `Approve scene ${scene}?`, project.read('work/draft.md')))) return finish('declined', 'Scene declined')
     project.write(`manuscript/${scene}.md`, project.read('work/draft.md'))
     if (!project.order().includes(scene)) project.write('manuscript/order.md', project.readOr('manuscript/order.md').trimEnd() + `\n- ${scene}\n`)
+    if (guide) writeGuide(project, guide)
     if (opts.stopAfter === 'scene') return finish('stopped', 'Scene saved; records not updated')
 
     // 5. Records.
@@ -176,8 +125,19 @@ export async function runScene(project: Project, scene: string, host: SceneHost,
   }
 }
 
+/** The current draft, and what the continuity checker says of it. */
+async function checkFacts(project: Project, scene: string, host: Host, round: number): Promise<{ draft: string; fatal: number; notes: string }> {
+  const text = (await runOrder(project, { agent: 'continuity', scene }, host, round)).text.trim()
+  const draft = project.read('work/draft.md')
+  const issues = (extractJson(text) as { issues?: { severity?: string }[] } | undefined)?.issues
+  if (Array.isArray(issues)) return { draft, fatal: issues.filter((i) => i?.severity === 'fatal').length, notes: issues.length ? text : '' }
+  // An unreadable check is not a clean one.
+  host.log('  WARNING: the continuity check is not readable JSON; counted as a fatal issue')
+  return { draft, fatal: 1, notes: text }
+}
+
 /** Version the scene, when the project folder is its own git repository. */
-function commit(project: Project, message: string, host: SceneHost): void {
+function commit(project: Project, message: string, host: Host): void {
   if (!project.exists('.git')) return
   try {
     execFileSync('git', ['-C', project.root, 'add', '-A'], { stdio: 'pipe' })

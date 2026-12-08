@@ -2,7 +2,19 @@ import { readFileSync, existsSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { parse } from 'yaml'
 
-export const AGENTS = ['planner', 'writer', 'rewriter', 'continuity', 'record-keeper'] as const
+export const AGENTS = [
+  'planner',
+  'writer',
+  'rewriter',
+  'continuity',
+  'evaluator',
+  'comparer',
+  'record-keeper',
+  'note-taker',
+  'practice-writer',
+  'practice-evaluator',
+  'practice-comparer',
+] as const
 export type AgentName = (typeof AGENTS)[number]
 
 /** Broadest first. When cards conflict, the later tier wins. */
@@ -46,10 +58,14 @@ export interface Settings {
   targetWords: number | null
   /** Most rewrites per scene. */
   rewrites: number
+  /** Whether the evaluator works on each scene. Without it, nothing checks style. */
+  evaluator: boolean
+  /** Real passages to practice on, guide changes tried on each, and how many passages in a row without improvement end it. */
+  practice: { passages: number; tries: number; patience: number }
   /** Where the engine waits for the user. */
   approvals: { brief: boolean; scene: boolean; records: boolean }
-  /** Hard limits on one run. */
-  limits: { maxCalls: number; minutes: number; maxOutput: number }
+  /** Hard limits on one run: a scene, or a practice session. */
+  limits: { maxCalls: number; minutes: number; maxOutput: number; practice: { maxCalls: number; minutes: number } }
   agents: Record<AgentName, AgentSettings>
 }
 
@@ -65,6 +81,7 @@ export const DEFAULT_SETTINGS: Settings = {
     'records/characters/*.md': 400,
     'records/world/*.md': 600,
     'work/brief.md': 2500,
+    'voice/style-guide.md': 1200,
   },
   scout: { windowWords: 150, maxHitsPerTerm: 3, maxDossierTokens: 8000 },
   timeline: { windowScenes: 30 },
@@ -78,8 +95,10 @@ export const DEFAULT_SETTINGS: Settings = {
   previousSceneWords: 400,
   targetWords: null,
   rewrites: 4,
+  evaluator: true,
+  practice: { passages: 12, tries: 2, patience: 3 },
   approvals: { brief: true, scene: true, records: true },
-  limits: { maxCalls: 40, minutes: 20, maxOutput: 4000 },
+  limits: { maxCalls: 60, minutes: 30, maxOutput: 4000, practice: { maxCalls: 140, minutes: 60 } },
   agents: {
     planner: {
       ...FLASH,
@@ -115,6 +134,60 @@ export const DEFAULT_SETTINGS: Settings = {
       maxOutput: 1500,
       system: ['prompt'],
       user: ['cast', 'timeline', 'quoted-passages', 'brief', 'draft', 'task'],
+      tools: [],
+    },
+    evaluator: {
+      ...FLASH,
+      role: 'evaluator',
+      maxInput: 15000,
+      maxOutput: 4000,
+      system: ['prompt', 'passages'],
+      user: ['style-guide', 'earlier-notes', 'draft', 'task'],
+      tools: [],
+    },
+    comparer: {
+      ...FLASH,
+      role: 'evaluator',
+      maxInput: 15000,
+      maxOutput: 2000,
+      system: ['prompt', 'passages'],
+      user: ['versions', 'task'],
+      tools: [],
+    },
+    'note-taker': {
+      ...FLASH,
+      role: 'note-taker',
+      maxInput: 3000,
+      maxOutput: 2000,
+      system: ['prompt'],
+      user: ['original', 'task'],
+      tools: [],
+    },
+    'practice-writer': {
+      ...FLASH,
+      role: 'writer',
+      maxInput: 7000,
+      maxOutput: 3000,
+      system: ['prompt', 'cards', 'passages'],
+      user: ['events', 'task'],
+      tools: [],
+    },
+    'practice-evaluator': {
+      ...FLASH,
+      role: 'evaluator',
+      maxInput: 10000,
+      maxOutput: 4000,
+      system: ['prompt', 'original'],
+      user: ['style-guide', 'earlier-notes', 'attempt', 'task'],
+      tools: [],
+    },
+    'practice-comparer': {
+      ...FLASH,
+      role: 'evaluator',
+      maxInput: 10000,
+      maxOutput: 2000,
+      system: ['prompt', 'original'],
+      user: ['versions', 'task'],
       tools: [],
     },
     'record-keeper': {

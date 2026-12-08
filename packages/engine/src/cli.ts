@@ -20,6 +20,7 @@ import {
   logOdds,
   modesFromBrief,
   parseBanned,
+  parseBook,
   renderBandReport,
   renderDossier,
   renderIssues,
@@ -29,7 +30,9 @@ import {
 } from '../../core/src/index.ts'
 import { DeepSeekClient } from './client.ts'
 import { Limiter } from './limits.ts'
+import type { Host } from './order.ts'
 import { buildPacket, renderPacket } from './packet.ts'
+import { runPractice } from './practice.ts'
 import { STAGES, type Stage, runScene } from './pipeline.ts'
 import { Workspace } from './workspace.ts'
 
@@ -46,6 +49,8 @@ Project (--project, or --root for any folder; default: the current folder)
   preview <agent> <scene>     the exact packet an agent would get, free (--full, --json, --kinds=a,b)
                               agents: ${AGENTS.join(', ')}
   run <scene> --spend         PAID: write a scene with DeepSeek (--stop-after=${STAGES.join('|')})
+  passages <book.txt>         add a book's passages to learn the voice from, free (--skip=1,2 leaves chapters out)
+  practice --spend            PAID: learn the voice; DeepSeek writes the style guide
   lint                        validate every record, anchor, quote and size cap
   check <file> [--scene id]   validate one file as a write
   scout <scene>               print the scout's dossier for a scene
@@ -69,6 +74,16 @@ async function ask(question: string, detail: string): Promise<boolean> {
   } finally {
     rl.close()
   }
+}
+
+/** The only way to the paid API. */
+function paidHost(project: Project, maxCalls: number, minutes: number, flags: Map<string, string | true>): Host {
+  if (flags.get('spend') !== true) fail(`This costs DeepSeek credits: at most ${maxCalls} calls in ${minutes} minutes. Add --spend to confirm.`)
+  const env = join(REPO_ROOT, '.env')
+  const key = (existsSync(env) && parseEnv(readFileSync(env, 'utf8')).DEEPSEEK_API_KEY) || fail('DEEPSEEK_API_KEY is missing from .env')
+  const log = (line: string) => void process.stderr.write(line + '\n')
+  const limiter = new Limiter({ maxCalls, deadlineMs: minutes * 60_000, maxTokensPerCall: project.config.limits.maxOutput })
+  return { client: new DeepSeekClient({ apiKey: key, limiter, log }), log, approve: (_what, q, detail) => ask(q, detail) }
 }
 
 async function main(argv: string[]) {
@@ -139,17 +154,35 @@ async function main(argv: string[]) {
       if (flags.has('full')) out(p.messages.map((m) => `\n===== ${m.role.toUpperCase()} =====\n${m.content}`).join('\n'))
       return
     }
+    case 'passages': {
+      const chapters = parseBook(readFileSync(resolve(rest[0] ?? fail('passages needs a text file')), 'utf8'))
+      const given = flags.get('skip')
+      if (given === true) fail('--skip needs chapter numbers, like --skip=1')
+      const skip = given ? given.split(',').map(Number) : []
+      const unknown = skip.find((n) => !chapters.some((c) => c.number === n))
+      if (unknown !== undefined) fail(`There is no chapter ${unknown} to skip (found ${chapters.map((c) => c.number).join(', ') || 'none'})`)
+      if (project.list('voice/passages').length) fail('This project already has passages in voice/passages; remove them first')
+      const kept = chapters.filter((c) => !skip.includes(c.number))
+      if (!kept.length) fail('No chapters found')
+      let n = 0
+      for (const c of kept) {
+        splitPassages(c.text, 300).forEach((text, i) => {
+          n++
+          project.write(`voice/passages/ch${String(c.number).padStart(2, '0')}-${String(i + 1).padStart(3, '0')}.md`, text + '\n')
+        })
+      }
+      return out(`Added ${n} passages from chapter(s) ${kept.map((c) => c.number).join(', ')}${skip.length ? `; left out ${skip.join(', ')}` : ''}`)
+    }
+    case 'practice': {
+      const { maxCalls, minutes } = project.config.limits.practice
+      return out(JSON.stringify(await runPractice(project, paidHost(project, maxCalls, minutes, flags))))
+    }
     case 'run': {
       const scene = rest[0] ?? fail('run needs a scene id')
       const stop = flags.get('stop-after')
       if (stop !== undefined && !STAGES.includes(stop as Stage)) fail(`--stop-after must be one of: ${STAGES.join(', ')}`)
-      const { maxCalls, minutes, maxOutput } = project.config.limits
-      if (flags.get('spend') !== true) fail(`This costs DeepSeek credits: at most ${maxCalls} calls in ${minutes} minutes. Add --spend to confirm.`)
-      const env = join(REPO_ROOT, '.env')
-      const key = (existsSync(env) && parseEnv(readFileSync(env, 'utf8')).DEEPSEEK_API_KEY) || fail('DEEPSEEK_API_KEY is missing from .env')
-      const log = (line: string) => void process.stderr.write(line + '\n')
-      const client = new DeepSeekClient({ apiKey: key, limiter: new Limiter({ maxCalls, deadlineMs: minutes * 60_000, maxTokensPerCall: maxOutput }), log })
-      const res = await runScene(project, scene, { client, log, approve: (_what, q, detail) => ask(q, detail) }, { stopAfter: stop as Stage | undefined })
+      const { maxCalls, minutes } = project.config.limits
+      const res = await runScene(project, scene, paidHost(project, maxCalls, minutes, flags), { stopAfter: stop as Stage | undefined })
       return out(JSON.stringify(res))
     }
     case 'filter': {

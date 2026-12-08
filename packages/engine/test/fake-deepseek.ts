@@ -44,6 +44,8 @@ export async function fakeDeepSeek(o: FakeOptions = {}) {
     }
     if (/^You are the (updater|record keeper)/.test(system)) return fresh ? { name: 'append_timeline', args: { lines: [`- ${scene} | Day 1 | A thing happened.`] } } : 'Done.'
     if (system.startsWith('You are the continuity')) return fatal-- > 0 ? FATAL : '{"issues": []}'
+    if (system.includes('"closer"')) return '{"closer": "A"}'
+    if (system.startsWith('You are the evaluator')) return '{"accept": true, "notes": [], "guide": null}'
     return PROSE
   }
 

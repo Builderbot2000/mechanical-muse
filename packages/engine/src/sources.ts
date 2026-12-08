@@ -1,4 +1,5 @@
-import { type AgentName, type Dossier, type Project, extractAnchors, parseThreads, quoteWindow, renderDossier, resource } from '../../core/src/index.ts'
+import { type AgentName, type Dossier, type Project, extractAnchors, parseThreads, quoteWindow, renderDossier, resource, tokenizeWords } from '../../core/src/index.ts'
+import { loadPassages, readGuide } from './cards.ts'
 import type { WorkOrder } from './packet.ts'
 import { safeRel } from './tools.ts'
 
@@ -34,6 +35,13 @@ function brief({ project, order }: SourceInput): string {
   return text
 }
 
+/** The real passage being practiced on. */
+function original({ project, order }: SourceInput): string {
+  const found = [...loadPassages(project).values()].flat().find((p) => p.source === order.passage)
+  if (!found) throw new Error(`there is no real passage "${order.passage ?? ''}" to practice on`)
+  return found.text
+}
+
 const TASKS: Record<AgentName, (x: SourceInput) => string> = {
   planner: ({ order, dossier }) => {
     const { beat } = dossier()
@@ -48,13 +56,22 @@ const TASKS: Record<AgentName, (x: SourceInput) => string> = {
   writer: ({ project, order }) => `Write scene ${order.scene} now${project.config.targetWords ? `, about ${project.config.targetWords} words` : ''}. Output only the scene's prose.`,
   rewriter: ({ order }) => `Write the next version of ${order.scene}. Output only the complete scene.`,
   continuity: ({ order }) => `Check the draft of ${order.scene} for contradictions. Return the structured issue list.`,
+  evaluator: () => 'Evaluate the draft. Return only the JSON.',
+  comparer: () => 'Which version is closer to the author? Return only the JSON.',
+  'note-taker': () => 'Write the notes.',
+  'practice-writer': (x) => `Write the passage now, about ${Math.ceil(tokenizeWords(original(x)).length / 50) * 50} words. Output only the prose.`,
+  'practice-evaluator': () => 'Evaluate the draft against the real passage. Return only the JSON.',
+  'practice-comparer': () => 'Which attempt is closer to the author? Return only the JSON.',
   'record-keeper': ({ order }) => `Propose the record updates for ${order.scene}. Rewrite snapshots whole with as of: ${order.scene}.`,
 }
 
 /** Everything a recipe can include, besides `cards` and `passages` (see packet.ts). */
 export const SOURCES: Record<string, Source> = {
   prompt: ({ project, order }) => [resource(project, `${order.agent}.md`)],
-  task: (x) => [{ source: 'task', text: x.order.task ?? TASKS[x.order.agent](x), tag: 'task' }],
+  task: (x) => {
+    const again = x.order.rejected ? `\n\nYour last answer could not be used. Answer again in full, fixing this: ${x.order.rejected}` : ''
+    return [{ source: 'task', text: (x.order.task ?? TASKS[x.order.agent](x)) + again, tag: 'task' }]
+  },
   'brief-template': bundled('templates/brief.md', 'template'),
   'record-formats': bundled('templates/records.md', 'formats'),
 
@@ -91,6 +108,16 @@ export const SOURCES: Record<string, Source> = {
   brief: (x) => [{ source: 'work/brief.md', text: brief(x), tag: 'brief' }],
   draft: ({ project }) => [{ source: 'work/draft.md', text: need(project, 'work/draft.md', 'the writer has not run'), tag: 'draft' }],
   notes: ({ project }) => [{ source: 'work/notes.md', text: need(project, 'work/notes.md', 'nothing has been checked yet'), tag: 'notes' }],
+
+  'style-guide': ({ project }) => [{ source: 'style guide', text: readGuide(project) || '(empty)', tag: 'style-guide' }],
+  /** The evaluator's own notes so far on this piece. */
+  'earlier-notes': (x) => file(x.order.passage ? 'work/practice/evaluations.md' : 'work/evaluations.md', 'earlier-notes')(x),
+  /** Two versions, with nothing to show which is newer. */
+  versions: ({ project }) => ['a', 'b'].map((v) => ({ source: v.toUpperCase(), text: need(project, `work/version-${v}.md`, 'there is nothing to compare'), tag: 'version' })),
+  original: (x) => [{ source: 'original', text: original(x), tag: 'real-passage' }],
+  events: ({ project }) => [{ source: 'work/practice/events.md', text: need(project, 'work/practice/events.md', 'the note-taker has not run'), tag: 'events' }],
+  attempt: ({ project }) => [{ source: 'work/practice/attempt.md', text: need(project, 'work/practice/attempt.md', 'nothing has been written yet'), tag: 'draft' }],
+
   scene: ({ project, order }) => {
     const path = `manuscript/${order.scene}.md`
     return [{ source: path, text: need(project, path, 'the scene must be accepted and saved first'), tag: 'approved-scene' }]

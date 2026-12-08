@@ -30,6 +30,18 @@ export interface Omission {
 
 const FOLDER_OF_PASSAGES = 'passages'
 
+/** The evaluator's style guide: a voice card for the writer that only the evaluator edits. */
+export const GUIDE_FILE = 'voice/style-guide.md'
+export const guideFile = (text: string) => `---\nroles: [writer]\nrequired: true\n---\n${text.trim()}\n`
+
+export function readGuide(project: Project): string {
+  return loadCards(project).find((c) => `${c.id}.md` === GUIDE_FILE)?.text ?? ''
+}
+
+export function writeGuide(project: Project, text: string): void {
+  project.write(GUIDE_FILE, guideFile(text))
+}
+
 export function parseCard(id: string, tier: Tier, raw: string): Card {
   const m = raw.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n?---\n([\s\S]*)$/)
   const bad = (why: string): never => {

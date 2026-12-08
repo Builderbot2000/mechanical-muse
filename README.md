@@ -10,7 +10,7 @@ A standalone engine for writing long fiction with language models: like SillyTav
 
 ## Status
 
-**The foundation is built; nothing has run on the real API yet.** It can manage projects, assemble exact context, and take a scene from plan to saved records. It has no coordinator, no app, and no evaluator, so nothing checks style yet. SPEC.md §11 lists every part.
+**The foundation and the evaluator loop are built; nothing has run on the real API yet.** It can manage projects, assemble exact context, learn an author's voice from real passages, and take a scene from plan to saved records. It has no coordinator and no app. SPEC.md §11 lists every part.
 
 ## Quick start
 
@@ -39,6 +39,8 @@ Run `npm run muse` for the full list. Choose a project with `--project <name>`, 
 |---|---|
 | `new <name>`, `projects`, `presets` | Create or list projects, list presets |
 | `preview <agent> <scene>` | The exact packet, what was left out and why; `--full` for the text |
+| `passages <book.txt>` | Add a book's passages to learn the voice from; `--skip=1` leaves chapter 1 out |
+| `practice --spend` | **Paid:** learn the voice. DeepSeek writes `voice/style-guide.md` |
 | `run <scene> --spend` | **Paid:** write a scene with DeepSeek. Reads `DEEPSEEK_API_KEY` from `.env` |
 | `lint` | Re-validates every anchor, quote, size cap and record. Run after editing prose |
 | `scout <scene>` | What search finds for the planner |
@@ -82,8 +84,11 @@ packages/engine/src/
   agent.ts tools.ts     one agent, and the tools agents may use
   cards.ts sources.ts   what can go into a packet
   packet.ts             work order → exact packet, or a refusal
+  order.ts              run one work order, and log it
   pipeline.ts           the scene loop
-  score.ts              blind-pair scoring
+  evaluator.ts          notes to the writer; which version is closer
+  practice.ts           learning the voice on real passages
+  judge.ts score.ts     blind scoring
   workspace.ts cli.ts   projects and presets; the muse command
 prompts/                each agent's job
 cards/                  fixed cards, for any book
