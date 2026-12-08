@@ -1,0 +1,12 @@
+{
+  "name": "@mechanical-muse/guard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "dsh plugin for Longform Author: per-role spawn subagents, validated write tools, author gates, scene logs.",
+  "main": "./src/index.ts",
+  "dependencies": {
+    "@mechanical-muse/core": "*",
+    "@deepseek-ai/dsh": "0.2.3-alpha.4"
+  }
+}

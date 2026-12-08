@@ -1,0 +1,4 @@
+# The book and this premise are the only example-specific text any agent receives.
+source: ../test_texts/Rascal Does Not Dream of Bunny Girl Senpai - Vol 1.txt
+premise: A fanfic chapter in which the female lead has Kaede's Adolescence Syndrome instead of her own.
+benchmark: 1
