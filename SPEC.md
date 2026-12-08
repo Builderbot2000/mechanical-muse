@@ -1,7 +1,7 @@
 # Mechanical Muse: specification
 
 **Version:** 0.2.2 (2026-12-08)
-**Status:** Stages 1 and 4 of 6 are built (§14), and tested on a fake API only. The earlier prototype on DeepSeek Harness (dsh) is retired; git tag `dsh-prototype` keeps it.
+**Status:** Stages 1 and 4 of 6 are built (§14). Practice has run once on the real API (T-16); the rest is tested on a fake one. The earlier prototype on DeepSeek Harness (dsh) is retired; git tag `dsh-prototype` keeps it.
 
 | Where | What |
 |---|---|
@@ -210,9 +210,9 @@ Every quote from an earlier scene carries an anchor, such as `ch03/s02 "You'll h
 | Records, anchors, search, size limits, book parser | `packages/core` | Built |
 | Projects, presets, levers | `core/src/config.ts`, `engine/src/workspace.ts` | Built for files and the command line; no app yet |
 | Cards and context assembly | `engine/src/cards.ts`, `sources.ts`, `packet.ts` | Built |
-| DeepSeek client and spend limits | `engine/src/client.ts`, `limits.ts` | Built; tested on a fake API only |
+| DeepSeek client and spend limits | `engine/src/client.ts`, `limits.ts` | Built; used on the real API (T-16) |
 | Planner, writer, continuity checker, record keeper | `engine/src/pipeline.ts`, `prompts/` | Built; tested on a fake API only |
-| Evaluator, practice, style guide | `engine/src/evaluator.ts`, `practice.ts` | Built; tested on a fake API only |
+| Evaluator, practice, style guide | `engine/src/evaluator.ts`, `practice.ts` | Built; practice tried once on the real API |
 | Judge and scoring | `engine/src/judge.ts`, `score.ts` | Built; not yet run by anything |
 | Coordinator | | Not started. Until then the pipeline writes the work orders |
 | Story setup, experiment runner | `prompts/experiment/` has a prototype prompt | Not started |

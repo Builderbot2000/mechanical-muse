@@ -73,17 +73,20 @@ export async function runOrder(project: Project, order: WorkOrder, host: Host, r
 
 /** Run an order whose answer code must be able to use. The agent is told what was wrong and fixes it, up to 3 attempts. */
 export async function ask<T>(project: Project, order: WorkOrder, host: Host, accept: (res: OrderResult) => T, round?: number): Promise<T> {
-  let rejected: string | undefined
+  let rejected: WorkOrder['rejected']
   for (let attempt = 0; attempt < 3; attempt++) {
+    let answer = ''
     try {
-      return accept(await runOrder(project, { ...order, rejected }, host, round))
+      const res = await runOrder(project, { ...order, rejected }, host, round)
+      answer = res.text
+      return accept(res)
     } catch (e) {
       if (!(e instanceof AnswerError)) throw e
-      rejected = e.message
-      host.log(`  ${order.agent}'s answer was rejected: ${rejected}`)
+      rejected = { answer, why: e.message }
+      host.log(`  ${order.agent}'s answer was rejected: ${e.message}`)
     }
   }
-  throw new Error(`${order.agent} gave no usable answer: ${rejected}`)
+  throw new AnswerError(`${order.agent} gave no usable answer: ${rejected?.why}`)
 }
 
 function raise(message: string): never {

@@ -10,7 +10,7 @@ A standalone engine for writing long fiction with language models: like SillyTav
 
 ## Status
 
-**The foundation and the evaluator loop are built; nothing has run on the real API yet.** It can manage projects, assemble exact context, learn an author's voice from real passages, and take a scene from plan to saved records. It has no coordinator and no app. SPEC.md §11 lists every part.
+**The foundation and the evaluator loop are built. Only practice has run on the real API so far.** It can manage projects, assemble exact context, learn an author's voice from real passages, and take a scene from plan to saved records. It has no coordinator and no app. SPEC.md §11 lists every part.
 
 ## Quick start
 

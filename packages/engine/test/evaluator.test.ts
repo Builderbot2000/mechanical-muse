@@ -1,6 +1,6 @@
 import { test, type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
-import { readSceneLog } from '../../core/src/index.ts'
+import { readSceneLog, sharedRuns } from '../../core/src/index.ts'
 import { fixtureCopy } from '../../core/test/helpers.ts'
 import { loadPassages, readGuide, writeGuide } from '../src/cards.ts'
 import { DeepSeekClient } from '../src/client.ts'
@@ -44,7 +44,7 @@ async function setup(t: TestContext, replies: Partial<Record<Who, Reply[] | ((r:
   const p = fixtureCopy()
   p.config.approvals = { brief: false, scene: false, records: false }
   const logs: string[] = []
-  const limiter = new Limiter({ maxCalls, deadlineMs: 20_000, maxTokensPerCall: 4000 })
+  const limiter = new Limiter({ maxCalls, deadlineMs: 20_000, maxTokensPerCall: 8000 })
   const client = new DeepSeekClient({ apiKey: 'sk-dummy', baseUrl: fake.url, limiter, retryDelayMs: 1 })
   const host: Host = { client, approve: async () => assert.fail('not asked for'), log: (l) => void logs.push(l) }
   return { fake, p, host, logs, of: (w: Who) => fake.requests.filter((r) => who(r) === w) }
@@ -187,7 +187,14 @@ test('practice: event notes may not copy the passage', async (t) => {
   const s = await setup(t, { 'note-taker': (r) => (text(r).includes('could not be used') ? 'EVENTS' : (/<real-passage[^\n]*\n([\s\S]*?)<\/real-passage>/.exec(text(r))?.[1] ?? '')), evaluator: [ACCEPT] })
   s.p.config.practice.passages = 1
   await runPractice(s.p, s.host)
-  assert.match(text(s.of('note-taker')[1]), /copy the passage's wording/)
+  assert.match(text(s.of('note-taker')[1]), /<your-last-answer[\s\S]*copy the passage's wording/)
+
+  // An agent that never gets it right costs that passage, not the run.
+  const stuck = await setup(t, { 'note-taker': [''] })
+  const res = await runPractice(stuck.p, stuck.host)
+  assert.equal(res.passages.length, 2)
+  assert.match(res.passages[0].problem ?? '', /note-taker gave no usable answer/)
+  assert.deepEqual(sharedRuns('x a b c d y b c d e z', 'a b c d e', 2), ['a b c d', 'b c d e'])
   s.p.remove('voice/passages')
   await assert.rejects(runPractice(s.p, s.host), /no real passages/)
 })

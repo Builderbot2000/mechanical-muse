@@ -20,8 +20,8 @@ export interface WorkOrder {
   passage?: string
   /** Which turn of the real passages to use. Default: the scene's place in the book. */
   turn?: number
-  /** Why the agent's last answer could not be used. */
-  rejected?: string
+  /** The agent's last answer, and why it could not be used. */
+  rejected?: { answer: string; why: string }
 }
 
 export interface Packet {

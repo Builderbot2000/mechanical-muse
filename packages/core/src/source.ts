@@ -46,6 +46,25 @@ export function parseBook(raw: string): Chapter[] {
     .filter((c) => c.text)
 }
 
+/** Every run of more than `max` words the text shares with the source. */
+export function sharedRuns(text: string, source: string, max: number): string[] {
+  const a = tokenizeWords(text)
+  const b = tokenizeWords(source)
+  const n = max + 1
+  const inSource = new Set(b.map((_, i) => b.slice(i, i + n).join(' ')))
+  const runs: string[] = []
+  let start = -1
+  for (let i = 0; i <= a.length; i++) {
+    const hit = i + n <= a.length && inSource.has(a.slice(i, i + n).join(' '))
+    if (hit && start === -1) start = i
+    else if (!hit && start !== -1) {
+      runs.push(a.slice(start, i + n - 1).join(' '))
+      start = -1
+    }
+  }
+  return runs
+}
+
 /** Longest run of words the text shares with the source. */
 export function longestSharedRun(text: string, source: string): { words: number; run: string } {
   const a = tokenizeWords(text)

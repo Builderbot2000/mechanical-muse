@@ -14,7 +14,7 @@ async function setup(t: TestContext, o: FakeOptions & { limits?: Partial<RunLimi
   t.after(fake.close)
   const p = fixtureCopy()
   p.config.approvals = { brief: false, scene: false, records: false }
-  const limiter = new Limiter({ maxCalls: 60, deadlineMs: 20_000, maxTokensPerCall: 4000, ...o.limits })
+  const limiter = new Limiter({ maxCalls: 60, deadlineMs: 20_000, maxTokensPerCall: 8000, ...o.limits })
   const host: Host = { client: new DeepSeekClient({ apiKey: 'sk-dummy', baseUrl: fake.url, limiter, retryDelayMs: 1 }), approve: async () => assert.fail('not asked for'), log: () => {} }
   return { fake, p, host }
 }
@@ -38,7 +38,7 @@ test('a three-scene chapter runs end to end', async (t) => {
   assert.deepEqual(fake.requests[0].messages, expected.messages)
   for (const r of fake.requests) {
     assert.deepEqual(r.messages.slice(0, 2).map((m) => m.role), ['system', 'user'])
-    assert.ok(r.max_tokens <= 4000)
+    assert.ok(r.max_tokens <= 8000)
     const tools = r.tools?.map((x) => x.function.name)
     if (r.messages[0].content?.startsWith('You are the planner')) assert.deepEqual(tools, ['read_project_file', 'search_project', 'write_brief'])
     if (/^You are the (writer|continuity)/.test(r.messages[0].content ?? '')) assert.equal(tools, undefined)

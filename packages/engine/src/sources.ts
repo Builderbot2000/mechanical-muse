@@ -69,8 +69,13 @@ const TASKS: Record<AgentName, (x: SourceInput) => string> = {
 export const SOURCES: Record<string, Source> = {
   prompt: ({ project, order }) => [resource(project, `${order.agent}.md`)],
   task: (x) => {
-    const again = x.order.rejected ? `\n\nYour last answer could not be used. Answer again in full, fixing this: ${x.order.rejected}` : ''
-    return [{ source: 'task', text: (x.order.task ?? TASKS[x.order.agent](x)) + again, tag: 'task' }]
+    const task = { source: 'task', text: x.order.task ?? TASKS[x.order.agent](x), tag: 'task' }
+    if (!x.order.rejected) return [task]
+    const { answer, why } = x.order.rejected
+    return [
+      { source: 'last answer', text: answer, tag: 'your-last-answer' },
+      { ...task, text: `${task.text}\n\nYour last answer could not be used. Answer again in full, fixing this: ${why}` },
+    ]
   },
   'brief-template': bundled('templates/brief.md', 'template'),
   'record-formats': bundled('templates/records.md', 'formats'),
