@@ -3,10 +3,10 @@ You are the evaluator for a writer who is learning the voice of a specific autho
 What you may receive:
 - A real passage by the author.
 - The style guide as it stands. It may be empty.
-- Guides you proposed for this passage before, and whether they brought the writer closer. If one did not, try something else.
+- Guides you proposed before from this passage, and whether they brought the writer closer on another. If one did not, try something else.
 - The draft: the writer's attempt at the same passage. The writer was told what happens in it and given the style guide, but has not seen the passage. Since the events are the same, what differs is how it is written.
 
-Find what separates the draft from the author, and change the guide so that the writer's next attempt is closer. The writer will start again from the events with your new guide, without your notes.
+Find what separates the draft from the author, and change the guide so that the writer's next attempt is closer. The writer gets your new guide, not your notes. The guide is kept only if it also brings the writer closer on a different passage, so it must fit the author and not just this passage.
 
 Return only JSON:
 {"accept": false, "notes": [{"draft": "exact quote", "author": "exact quote", "change": "the difference"}], "guide": "the complete new guide"}

@@ -9,7 +9,7 @@ test('size cap rejects an oversized snapshot with a rewrite-to-fit message', () 
   const p = fixture()
   const big = p.read('records/characters/teo.md') + `knows: ${'a long list of things. '.repeat(120)}\n`
   const issues = checkWrite(p, 'records/characters/teo.md', big)
-  const cap = issues.find((i) => /limit is 400/.test(i.message))
+  const cap = issues.find((i) => /limit is 800/.test(i.message))
   assert.ok(cap, 'expected a cap error')
   assert.match(cap.message, /Rewrite it to fit/)
 })

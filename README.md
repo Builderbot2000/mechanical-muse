@@ -42,6 +42,7 @@ Run `npm run muse` for the full list. Choose a project with `--project <name>`, 
 | `passages <book.txt>` | Add a book's passages to learn the voice from; `--skip=1` leaves chapter 1 out |
 | `practice --spend` | **Paid:** learn the voice. DeepSeek writes `voice/style-guide.md` |
 | `run <scene> --spend` | **Paid:** write a scene with DeepSeek. Reads `DEEPSEEK_API_KEY` from `.env` |
+| `experiment <input.yml> <run> --spend` | **Paid:** one unattended run of GOAL.md, in `runs/`. `--stop-after=calibrate` only tests the judge. Run it again to resume |
 | `lint` | Re-validates every anchor, quote, size cap and record. Run after editing prose |
 | `scout <scene>` | What search finds for the planner |
 | `voice measure`, `voice report <file>` | Style measurements, for scoring only |
@@ -89,6 +90,8 @@ packages/engine/src/
   evaluator.ts          notes to the writer; which version is closer
   practice.ts           learning the voice on real passages
   judge.ts score.ts     blind scoring
+  setup.ts              a book and a premise → outline and records
+  experiment.ts         one unattended run, from premise to score
   workspace.ts cli.ts   projects and presets; the muse command
 prompts/                each agent's job
 cards/                  fixed cards, for any book

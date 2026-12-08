@@ -34,7 +34,7 @@ test('settings: the project wins over the preset, which wins over the defaults',
   put('projects/b/project.yml', 'preset: quick\nlevers: { rewrites: 0, targetWords: 900 }')
   const c = ws.open('b').config
   assert.deepEqual([c.rewrites, c.passages, c.targetWords, c.previousSceneWords], [0, 1, 900, 400])
-  assert.deepEqual([c.agents.writer.model, c.agents.writer.maxInput], ['x', 7000])
+  assert.deepEqual([c.agents.writer.model, c.agents.writer.maxInput], ['x', 16000])
   assert.equal(Object.keys(c.caps)[0], 'records/**')
   assert.equal(DEFAULT_SETTINGS.rewrites, 4, 'defaults are untouched')
 })

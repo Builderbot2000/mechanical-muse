@@ -44,7 +44,7 @@ async function setup(t: TestContext, replies: Partial<Record<Who, Reply[] | ((r:
   const p = fixtureCopy()
   p.config.approvals = { brief: false, scene: false, records: false }
   const logs: string[] = []
-  const limiter = new Limiter({ maxCalls, deadlineMs: 20_000, maxTokensPerCall: 8000 })
+  const limiter = new Limiter({ maxCalls, deadlineMs: 20_000, maxTokensPerCall: 32000 })
   const client = new DeepSeekClient({ apiKey: 'sk-dummy', baseUrl: fake.url, limiter, retryDelayMs: 1 })
   const host: Host = { client, approve: async () => assert.fail('not asked for'), log: (l) => void logs.push(l) }
   return { fake, p, host, logs, of: (w: Who) => fake.requests.filter((r) => who(r) === w) }
@@ -126,9 +126,9 @@ test('notes with made-up quotes never reach the writer', async (t) => {
 })
 
 test('a guide over its size limit goes back to the evaluator', async (t) => {
-  const s = await setup(t, { evaluator: [evaluation({ accept: true, guide: 'long words '.repeat(900) }), evaluation({ accept: true, guide: 'Short.' })] })
+  const s = await setup(t, { evaluator: [evaluation({ accept: true, guide: 'long words '.repeat(1500) }), evaluation({ accept: true, guide: 'Short.' })] })
   await runScene(s.p, SCENE, s.host)
-  assert.match(text(s.of('evaluator')[1]), /the limit is 1200/)
+  assert.match(text(s.of('evaluator')[1]), /the limit is 2500/)
   assert.equal(readGuide(s.p), 'Short.')
 })
 
@@ -166,6 +166,18 @@ test('practice: a guide change stays only if it brings a fresh attempt closer', 
   }
   assert.match(text(s.of('evaluator')[1]), /SAY-GOOD[\s\S]*The guide was kept/)
   assert.ok(!s.p.exists('work/practice') && !s.p.exists('work/version-a.md'))
+})
+
+test('practice: a guide change is tested on a passage it was not learned from', async (t) => {
+  const s = await setup(t, { 'note-taker': ['EVENTS'], 'practice-writer': obeys, evaluator: [guideIs('SAY-GOOD'), ACCEPT], comparer: prefers('GOOD') })
+  s.p.config.practice.passages = 2
+  await runPractice(s.p, s.host)
+  const [one, two] = [...loadPassages(s.p).values()].flat().map((p) => p.text.split('\n')[0])
+  assert.ok(text(s.of('evaluator')[0]).includes(one) && !text(s.of('evaluator')[0]).includes(two))
+  for (const r of s.of('comparer')) assert.ok(text(r).includes(two) && !text(r).includes(one))
+  // The second passage starts from the attempt made with the new guide.
+  assert.match(text(s.of('evaluator')[1 + 1]), /GOOD smelled/)
+  assert.equal(readGuide(s.p), 'SAY-GOOD')
 })
 
 test('practice: a failed or interrupted change leaves the old guide', async (t) => {

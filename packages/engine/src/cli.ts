@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { cpSync, existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { parseEnv } from 'node:util'
 import {
@@ -12,6 +12,7 @@ import {
   archiveThreads,
   archiveTimeline,
   buildProfile,
+  checkName,
   checkWrite,
   compareToProfile,
   delta,
@@ -29,10 +30,11 @@ import {
   splitPassages,
 } from '../../core/src/index.ts'
 import { DeepSeekClient } from './client.ts'
+import { EXPERIMENT_STAGES, type ExperimentStage, loadInput, report, runReplicate, usedSoFar } from './experiment.ts'
 import { Limiter } from './limits.ts'
 import type { Host } from './order.ts'
 import { buildPacket, renderPacket } from './packet.ts'
-import { runPractice } from './practice.ts'
+import { addPassages, runPractice } from './practice.ts'
 import { STAGES, type Stage, runScene } from './pipeline.ts'
 import { Workspace } from './workspace.ts'
 
@@ -44,6 +46,10 @@ Workspace (default: workspace/ in the repo)
   new <name>                  create a project
   projects, presets           list them
   init <dir>                  create a project in any empty folder
+
+Experiment (GOAL.md)
+  experiment <input.yml> <run>   PAID with --spend: one unattended run, in runs/<input>/<run>; resumes if it exists
+                                 (--as=name for another folder, --stop-after=${EXPERIMENT_STAGES.join('|')})
 
 Project (--project, or --root for any folder; default: the current folder)
   preview <agent> <scene>     the exact packet an agent would get, free (--full, --json, --kinds=a,b)
@@ -77,12 +83,12 @@ async function ask(question: string, detail: string): Promise<boolean> {
 }
 
 /** The only way to the paid API. */
-function paidHost(project: Project, maxCalls: number, minutes: number, flags: Map<string, string | true>): Host {
+function paidHost(maxOutput: number, maxCalls: number, minutes: number, flags: Map<string, string | true>): Host {
   if (flags.get('spend') !== true) fail(`This costs DeepSeek credits: at most ${maxCalls} calls in ${minutes} minutes. Add --spend to confirm.`)
   const env = join(REPO_ROOT, '.env')
   const key = (existsSync(env) && parseEnv(readFileSync(env, 'utf8')).DEEPSEEK_API_KEY) || fail('DEEPSEEK_API_KEY is missing from .env')
   const log = (line: string) => void process.stderr.write(line + '\n')
-  const limiter = new Limiter({ maxCalls, deadlineMs: minutes * 60_000, maxTokensPerCall: project.config.limits.maxOutput })
+  const limiter = new Limiter({ maxCalls, deadlineMs: minutes * 60_000, maxTokensPerCall: maxOutput })
   return { client: new DeepSeekClient({ apiKey: key, limiter, log }), log, approve: (_what, q, detail) => ask(q, detail) }
 }
 
@@ -117,6 +123,19 @@ async function main(argv: string[]) {
   if (cmd === 'new') return out(`Created ${workspace.create(rest[0] ?? fail('new needs a name')).root}`)
   if (cmd === 'projects') return out(workspace.projects().join('\n') || 'No projects yet.')
   if (cmd === 'presets') return out(workspace.presets().join('\n') || 'default')
+
+  if (cmd === 'experiment') {
+    const file = resolve(rest[0] ?? fail('experiment needs an input file'))
+    const input = loadInput(file)
+    const as = flags.get('as')
+    const dir = join(REPO_ROOT, 'runs', checkName(typeof as === 'string' ? as : basename(file, '.yml'), 'experiment'), checkName(rest[1] ?? fail('experiment needs a run name, like r1'), 'run'))
+    const stop = flags.get('stop-after')
+    if (stop !== undefined && !EXPERIMENT_STAGES.includes(stop as ExperimentStage)) fail(`--stop-after must be one of: ${EXPERIMENT_STAGES.join(', ')}`)
+    const left = input.maxCalls - usedSoFar(dir).calls
+    if (left <= 0) fail(`This run has used all its ${input.maxCalls} calls.\n${report(dir)}`)
+    const { client, log } = paidHost(32_000, left, input.minutes, flags)
+    return out(await runReplicate(dir, input, { client, log }, stop as ExperimentStage | undefined))
+  }
 
   const project = name ? workspace.open(name) : new Project(root)
 
@@ -164,25 +183,18 @@ async function main(argv: string[]) {
       if (project.list('voice/passages').length) fail('This project already has passages in voice/passages; remove them first')
       const kept = chapters.filter((c) => !skip.includes(c.number))
       if (!kept.length) fail('No chapters found')
-      let n = 0
-      for (const c of kept) {
-        splitPassages(c.text, 300).forEach((text, i) => {
-          n++
-          project.write(`voice/passages/ch${String(c.number).padStart(2, '0')}-${String(i + 1).padStart(3, '0')}.md`, text + '\n')
-        })
-      }
-      return out(`Added ${n} passages from chapter(s) ${kept.map((c) => c.number).join(', ')}${skip.length ? `; left out ${skip.join(', ')}` : ''}`)
+      return out(`Added ${addPassages(project, kept)} passages from chapter(s) ${kept.map((c) => c.number).join(', ')}${skip.length ? `; left out ${skip.join(', ')}` : ''}`)
     }
     case 'practice': {
       const { maxCalls, minutes } = project.config.limits.practice
-      return out(JSON.stringify(await runPractice(project, paidHost(project, maxCalls, minutes, flags))))
+      return out(JSON.stringify(await runPractice(project, paidHost(project.config.limits.maxOutput, maxCalls, minutes, flags))))
     }
     case 'run': {
       const scene = rest[0] ?? fail('run needs a scene id')
       const stop = flags.get('stop-after')
       if (stop !== undefined && !STAGES.includes(stop as Stage)) fail(`--stop-after must be one of: ${STAGES.join(', ')}`)
       const { maxCalls, minutes } = project.config.limits
-      const res = await runScene(project, scene, paidHost(project, maxCalls, minutes, flags), { stopAfter: stop as Stage | undefined })
+      const res = await runScene(project, scene, paidHost(project.config.limits.maxOutput, maxCalls, minutes, flags), { stopAfter: stop as Stage | undefined })
       return out(JSON.stringify(res))
     }
     case 'filter': {

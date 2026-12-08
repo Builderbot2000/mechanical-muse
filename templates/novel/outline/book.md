@@ -1,4 +1,4 @@
-# Book outline (forward-looking, ≤ 2,000 tokens)
+# Book outline (forward-looking, ≤ 4,000 tokens)
 
 ## Shape
 Act 1: …

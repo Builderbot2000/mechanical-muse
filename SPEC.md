@@ -177,7 +177,7 @@ style guide ──────────────→ Writer → attempt
      └── Evaluator ← attempt beside the real passage
 ```
 
-After each change to the guide, the writer starts the passage again from the notes. The change stays only if the new attempt is closer to the real passage. It moves on to new passages until three in a row bring no improvement. Story cards are left out.
+Each change to the guide is tested on a different passage. It stays only if an attempt made with it is closer to the author there, so the guide learns the author and not one passage. It moves on to new passages until three in a row bring no improvement. Story cards are left out.
 
 **2. Writing, scene by scene.** Planner → brief → writer → evaluator. The evaluator's notes go straight back to the writer, until it accepts the draft or the round limit is reached. Then the facts are checked, the scene is saved, and the records and style guide are updated.
 
@@ -213,9 +213,9 @@ Every quote from an earlier scene carries an anchor, such as `ch03/s02 "You'll h
 | DeepSeek client and spend limits | `engine/src/client.ts`, `limits.ts` | Built; used on the real API (T-16) |
 | Planner, writer, continuity checker, record keeper | `engine/src/pipeline.ts`, `prompts/` | Built; tested on a fake API only |
 | Evaluator, practice, style guide | `engine/src/evaluator.ts`, `practice.ts` | Built; practice tried once on the real API |
-| Judge and scoring | `engine/src/judge.ts`, `score.ts` | Built; not yet run by anything |
+| Judge and scoring | `engine/src/judge.ts`, `score.ts` | Built; tested on a fake API only |
 | Coordinator | | Not started. Until then the pipeline writes the work orders |
-| Story setup, experiment runner | `prompts/experiment/` has a prototype prompt | Not started |
+| Story setup, experiment runner | `engine/src/setup.ts`, `experiment.ts` | Built; tested on a fake API only |
 
 An agent's **recipe**, in its preset, is the complete list of what it sees. A name ending in `?` may be left out when space runs out. Fixed cards are added for the roles they name, even where the recipe has no cards.
 
