@@ -1,7 +1,6 @@
 /**
- * Token estimate used for size caps. dsh itself only offers a character
- * heuristic (token-meter), so we use chars/4 plus a safety margin and log real
- * provider usage separately.
+ * Token estimate used for size caps. chars/4 plus a safety
+ * margin. Real usage, reported by the provider, is logged separately.
  */
 export function estimateTokens(text: string, margin = 0.1): number {
   if (!text) return 0

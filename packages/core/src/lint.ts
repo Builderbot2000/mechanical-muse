@@ -10,7 +10,7 @@ const ANCHORED = ['records/**', 'work/brief.md']
 
 /**
  * Validate one write before it lands (G2 caps, G3 snapshot schema, G4 anchors,
- * thread format). This is what the dsh write_* tools call; errors go back to
+ * thread format). This is what the agents' write tools call; errors go back to
  * the model as "rewrite to fit" messages.
  */
 export function checkWrite(project: Project, relPath: string, content: string, opts: SnapshotCheckOptions = {}): Issue[] {
@@ -28,7 +28,6 @@ export function lintProject(project: Project): Issue[] {
   const files = [
     ...project.list('records'),
     ...project.list('outline'),
-    ...project.list('voice').filter((p) => !p.startsWith('voice/exemplars/')),
     ...(project.exists('work/brief.md') ? ['work/brief.md'] : []),
   ]
   for (const f of files) {

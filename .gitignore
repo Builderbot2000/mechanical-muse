@@ -4,5 +4,6 @@ node_modules/
 test_texts/
 examples/*/style/samples/*.md
 !examples/*/style/samples/README.md
-packages/guard/*.patch.yml
 runs/
+packages/guard/*.patch.yml
+/workspace/

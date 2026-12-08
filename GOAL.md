@@ -58,4 +58,4 @@ One fixed rule, for any book: never sexualize a character who is a minor.
 | 2. Pilot | One unattended chapter on the new engine; shows cost and whether the judge can be trusted | Waits for the engine (SPEC.md §14, stages 1–4) |
 | 3. Experiment | Three or more chapters | Waits for the pilot |
 
-The prototype's `packages/guard/scripts/experiment.ts` is not used for stages 2 and 3: its evaluator judges but does not teach.
+The engine's foundation is built; the coordinator and the evaluator are next. The prototype's experiment runner was removed with dsh, so the runner and its harness fingerprint must be rebuilt before the pilot.

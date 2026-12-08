@@ -25,7 +25,7 @@ POV: <character>, close third, past tense. <Time of day>, <place>, <time since p
 
 ## Callbacks (verbatim, with anchors)
 > "exact words from the source" (chNN/sMM)
-Use: how the drafter should use it (echo the cadence / quote in full / show the object, …).
+Use: how the writer should use it (echo the cadence / quote in full / show the object, …).
 
 ## Must not
 - Reveal …

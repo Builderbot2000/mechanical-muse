@@ -3,7 +3,7 @@ import type { Issue } from './anchors.ts'
 import { matchGlob } from './glob.ts'
 
 export function capFor(project: Project, relPath: string): number | undefined {
-  return project.config.caps.find((c) => matchGlob(c.glob, relPath))?.maxTokens
+  return Object.entries(project.config.caps).find(([glob]) => matchGlob(glob, relPath))?.[1]
 }
 
 /** G2: reject content over the path's hard limit, with a rewrite-to-fit message. */

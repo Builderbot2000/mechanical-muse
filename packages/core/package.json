@@ -3,10 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "dsh-independent core for Longform Author: context builders, scout, validators, stylometry, CLI.",
-  "bin": {
-    "longform": "./src/cli.ts"
-  },
+  "description": "Mechanical Muse core: project files, records, validators, search and style measurement. No network.",
   "exports": {
     ".": "./src/index.ts"
   },

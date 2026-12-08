@@ -1,6 +1,6 @@
 import { readFileSync, existsSync, readdirSync, writeFileSync, mkdirSync, statSync, rmSync } from 'node:fs'
 import { join, dirname, relative, sep } from 'node:path'
-import { loadConfig, type LongformConfig } from './config.ts'
+import { loadProject, type ProjectInfo, type Settings } from './config.ts'
 import { estimateTokens } from './tokens.ts'
 
 export const SCENE_ID = /ch\d{2,}\/s\d{2,}[a-z]?/
@@ -11,13 +11,15 @@ const ALIAS_LINE = /^alias:\s*(ch\d{2,}\/s\d{2,}[a-z]?)\s*$/
 /** A novel project folder (one book). All paths are posix, relative to root. */
 export class Project {
   readonly root: string
-  readonly config: LongformConfig
+  readonly info: ProjectInfo
+  readonly config: Settings
   private _order: string[] | undefined
   private _aliases: Map<string, string> | undefined
 
-  constructor(root: string, config?: LongformConfig) {
+  constructor(root: string, settings?: Settings) {
     this.root = root
-    this.config = config ?? loadConfig(root)
+    this.info = loadProject(root)
+    this.config = settings ?? this.info.settings
   }
 
   abs(rel: string): string {

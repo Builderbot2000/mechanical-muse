@@ -48,7 +48,7 @@ export function checkThreads(text: string, file = 'records/threads.md'): Issue[]
       issues.push({ severity: 'error', file, message: `${t.id}: needs "planted: chNN/sMM \"quote\""` })
     }
     if ((state === 'paid' || state === 'dropped') && file === 'records/threads.md') {
-      issues.push({ severity: 'warn', file, message: `${t.id} is ${state}: run \`longform archive\` to move it to threads-archive.md` })
+      issues.push({ severity: 'warn', file, message: `${t.id} is ${state}: run \`muse archive\` to move it to threads-archive.md` })
     }
   }
   return issues

@@ -1,0 +1,13 @@
+title: Static on the Shore
+preset: default
+# TEST settings: no approval stops, low limits.
+levers:
+  rewrites: 1
+  approvals: { brief: false, scene: false, records: false }
+  limits: { maxCalls: 12, minutes: 5 }
+  agents:
+    planner: { maxOutput: 2500 }
+    writer: { maxOutput: 2000 }
+    rewriter: { maxOutput: 2000 }
+    continuity: { maxOutput: 1000 }
+    record-keeper: { maxOutput: 2000 }

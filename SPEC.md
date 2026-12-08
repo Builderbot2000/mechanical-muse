@@ -1,7 +1,7 @@
 # Mechanical Muse: specification
 
-**Version:** 0.2 (2026-12-08)
-**Status:** Design. The engine is not built. A working prototype on DeepSeek Harness (dsh) exists, and parts of it carry over (§11).
+**Version:** 0.2.1 (2026-12-08)
+**Status:** Stage 1 of 6 is built (§14). The earlier prototype on DeepSeek Harness (dsh) is retired; git tag `dsh-prototype` keeps it.
 
 | Where | What |
 |---|---|
@@ -203,17 +203,21 @@ It repeats with new passages until the guide stops improving the attempts. Story
 
 Every quote from an earlier scene carries an anchor, such as `ch03/s02 "You'll have the house"`, and code rejects any quote that is not word for word [STO-04]. The user can approve the brief, the scene and the record changes; unattended runs skip these stops [STO-07].
 
-## 11. What carries over from the prototype
+## 11. What is built
 
-| Part | Plan |
-|---|---|
-| `packages/core`: records, anchors, search, size limits, logs, book parser | Keep |
-| `preset/`: planner, writer, continuity and record-keeper prompts | Adapt |
-| Hard-coded context for each role | Replace with recipes in presets |
-| Style critic, reviser and the three voice-building agents | Replace with the evaluator |
-| `packages/guard`: dsh plugin | Retire once the engine replaces it |
-| Spend limits | Rebuild in the engine's DeepSeek client |
-| Free stub testing | Rebuild as a fake DeepSeek API |
+| Part | Where | State |
+|---|---|---|
+| Records, anchors, search, size limits, book parser | `packages/core` | Built |
+| Projects, presets, levers | `core/src/config.ts`, `engine/src/workspace.ts` | Built for files and the command line; no app yet |
+| Cards and context assembly | `engine/src/cards.ts`, `sources.ts`, `packet.ts` | Built |
+| DeepSeek client and spend limits | `engine/src/client.ts`, `limits.ts` | Built; tested on a fake API only |
+| Planner, writer, continuity checker, record keeper | `engine/src/pipeline.ts`, `prompts/` | Built; tested on a fake API only |
+| Scoring arithmetic | `engine/src/score.ts` | Built; the judge itself is not |
+| Coordinator | | Not started. Until then the pipeline writes the work orders |
+| Evaluator | | Not started. The pipeline has a slot for it; **until it is filled, nothing checks style** |
+| Story setup, note-taker, judge | `prompts/experiment/` has prototype prompts | Not started |
+
+An agent's **recipe**, in its preset, is the complete list of what it sees. A name ending in `?` may be left out when space runs out. Fixed cards are added for the roles they name, even where the recipe has no cards.
 
 ## 12. Cost and safety
 
@@ -241,7 +245,7 @@ If the evaluator misses something, the fix is to how the evaluator works, not to
 
 | Stage | Delivers | Done when |
 |---|---|---|
-| **1. Foundation** | Projects, presets, cards, context assembly, DeepSeek client with limits | Packets are exact and repeatable in free tests |
+| **1. Foundation** (built) | Projects, presets, cards, context assembly, DeepSeek client with limits | Packets are exact and repeatable in free tests |
 | **2. App** | Managing projects, presets and cards; packet preview | A user can set up a project without editing files |
 | **3. Coordinator** | Work orders, scene pipeline, records | A chapter runs end to end on the fake API |
 | **4. Evaluator loop** | Practice, rewriting, style guide, judge | The loop runs on the fake API |
