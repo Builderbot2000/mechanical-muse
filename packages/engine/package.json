@@ -1,0 +1,11 @@
+{
+  "name": "@mechanical-muse/engine",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Mechanical Muse engine: DeepSeek client, context assembly and the writing pipeline.",
+  "dependencies": {
+    "@mechanical-muse/core": "*",
+    "yaml": "^2.6.0"
+  }
+}
