@@ -1,7 +1,7 @@
 # Brief: chNN/sMM
 
 ## Purpose
-What this scene must accomplish (from outline/acts/act-N.md, chNN), and what it sets up without resolving.
+What this scene must accomplish (from the reader's direction or the outline), and what it sets up without resolving.
 
 ## Beats
 1. …
@@ -10,8 +10,6 @@ What this scene must accomplish (from outline/acts/act-N.md, chNN), and what it 
 
 ## POV / tense / setting
 POV: <character>, close third, past tense. <Time of day>, <place>, <time since previous scene>.
-
-## Modes: description-place, interiority
 
 ## Setting palette
 - Sensory anchors (quote canon where it exists): …
@@ -26,6 +24,10 @@ POV: <character>, close third, past tense. <Time of day>, <place>, <time since p
 ## Callbacks (verbatim, with anchors)
 > "exact words from the source" (chNN/sMM)
 Use: how the writer should use it (echo the cadence / quote in full / show the object, …).
+
+## Lore
+state/characters/<name>.md
+state/world/<place>.md
 
 ## Must not
 - Reveal …

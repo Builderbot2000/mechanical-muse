@@ -83,3 +83,54 @@ test('agent: tool errors go back to the model, reasoning is replayed, a cut-off 
   t.after(cut.close)
   assert.equal((await runAgent(client({ baseUrl: cut.url }), ask)).stopReason, 'length')
 })
+
+test('streaming: text arrives in pieces, tool calls are assembled, usage is counted; a broken stream is not retried', async (t) => {
+  const fake = await fakeDeepSeek({ reply: () => 'Hello there, reader.' })
+  t.after(fake.close)
+  const pieces: string[] = []
+  const reply = await client({ baseUrl: fake.url }).chat(ask, (p) => pieces.push(p))
+  assert.equal(fake.requests[0].stream, true)
+  assert.ok(pieces.length > 1)
+  assert.equal(pieces.join(''), 'Hello there, reader.')
+  assert.deepEqual([reply.message.content, reply.message.reasoning_content, reply.finishReason], ['Hello there, reader.', 'hm', 'stop'])
+  assert.deepEqual(reply.usage, { calls: 1, input: 60, output: 10, cacheRead: 40, reasoning: 3 })
+
+  const replies: Reply[] = [{ name: 'look', args: { q: 1 } }, 'done']
+  const tools = await fakeDeepSeek({ reply: () => replies.shift() })
+  t.after(tools.close)
+  const look = { name: 'look', description: '', parameters: {}, run: (a: Record<string, unknown>) => `saw ${a.q}` }
+  const res = await runAgent(client({ baseUrl: tools.url }), { ...ask, tools: [look], onText: () => {} })
+  assert.equal(res.text, 'done')
+  assert.equal(tools.requests[1].messages.find((m) => m.role === 'tool')?.content, 'saw 1')
+
+  const broken = await fakeDeepSeek({ mode: 'broken-stream', reply: () => 'A long answer that breaks.' })
+  t.after(broken.close)
+  const err = await failure(client({ baseUrl: broken.url }).chat(ask, () => {}))
+  assert.match(err.message, /broke off|unreadable|terminated/)
+  assert.equal(broken.requests.length, 1)
+})
+
+test('the overall budget: nothing is spent without one, every call is charged, it warns and then stops', async (t) => {
+  const { mkdtempSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { Budget, BudgetError } = await import('../src/budget.ts')
+  const warnings: string[] = []
+  const budget = new Budget(join(mkdtempSync(join(tmpdir(), 'muse-b-')), 'budget.json'), (w) => warnings.push(w))
+  const fake = await fakeDeepSeek()
+  t.after(fake.close)
+  const c = client({ baseUrl: fake.url, budget })
+  assert.ok((await failure(c.chat(ask))) instanceof BudgetError)
+  assert.equal(fake.requests.length, 0)
+  budget.setPrices('deepseek-flash', { input: 1_000, cached: 0, output: 1_000 }) // $0.07 per fake call
+  budget.setLimit(0.1)
+  await c.chat(ask)
+  assert.equal(budget.state().calls, 1)
+  assert.ok(Math.abs(budget.state().spent - 0.07) < 1e-9)
+  assert.equal(warnings.length, 0)
+  await c.chat(ask)
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /of the \$0.10 budget/)
+  assert.ok((await failure(c.chat(ask))) instanceof BudgetError)
+  assert.equal(fake.requests.length, 2)
+})

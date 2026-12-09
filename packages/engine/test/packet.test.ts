@@ -1,185 +1,75 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { type AgentSettings, type AgentName, type Project, rotatePick } from '../../core/src/index.ts'
-import { fixture, fixtureCopy } from '../../core/test/helpers.ts'
-import { parseCard } from '../src/cards.ts'
-import { type Packet, type WorkOrder, buildPacket } from '../src/packet.ts'
+import { buildPacket, type Order, type Packet } from '../src/packet.ts'
+import { FIXED_ITEMS, type ResolvedItem } from '../src/profiles.ts'
+import { DEFAULT_SETTINGS, type Settings } from '../src/settings.ts'
 
-const SCENE = 'ch03/s01'
-const KINDS = ['description-place']
-const FIXED = 'general/minors'
-
-function packet(p: Project, o: Partial<WorkOrder> & { agent: AgentName }): Packet {
-  const res = buildPacket(p, { scene: SCENE, kinds: KINDS, ...o })
-  assert.ok(res.ok, res.ok ? '' : res.reason)
-  return res
+const rule = (name: string, text: string, extra: Partial<ResolvedItem> = {}): ResolvedItem => ({ name, text, for: ['writer'], nearTask: false, required: false, priority: 0, examples: [], from: 'p', replaces: [], ...extra })
+const settings = (over: (s: Settings) => void = () => {}): Settings => {
+  const s = structuredClone(DEFAULT_SETTINGS)
+  over(s)
+  return s
 }
-function refusal(p: Project, o: Partial<WorkOrder> & { agent: AgentName }): string {
-  const res = buildPacket(p, { scene: SCENE, kinds: KINDS, ...o })
-  assert.equal(res.ok, false, 'expected a refusal')
-  return res.ok ? '' : res.reason
+const order = (o: Partial<Order> = {}): Order => ({ agent: 'writer', label: 'test', task: 'Write it.', settings: settings(), items: [...FIXED_ITEMS, rule('pace', 'Keep it brisk.')], inputs: [{ name: 'scene', source: 'prompt p01', text: 'Two strangers in a storm.' }], ...o })
+const ok = (p: ReturnType<typeof buildPacket>): Packet => {
+  if (!p.ok) assert.fail(p.reason)
+  return p
 }
-const set = (p: Project, agent: AgentName, o: Partial<AgentSettings>) => Object.assign(p.config.agents[agent], o)
-const sources = (k: Packet) => k.included.map((i) => i.source)
-const why = (k: Packet, source: string) => k.omitted.find((o) => o.source === source)?.why ?? ''
 
-test('each agent sees its recipe and nothing else', () => {
-  const p = fixtureCopy()
-  p.write('manuscript/ch03/s01.md', 'Night.\n')
-  p.write('work/notes.md', 'Fix it.\n')
-  const see = (agent: AgentName) => sources(packet(p, { agent }))
-  const voice = ['voice/rules', 'voice/sensibility', 'voice/techniques/description-place', 'voice/passages/description-place/01.md']
-  const cast = ['records/characters/teo.md', 'records/characters/mara-velez.md', 'records/world/salt-house.md']
-  assert.deepEqual(see('planner'), ['prompts/planner.md', FIXED, 'outline/book.md', 'outline/acts/act-1.md', 'records/threads.md', ...cast, 'dossier ch03/s01', 'prompts/templates/brief.md', 'task'])
-  assert.deepEqual(see('writer'), ['prompts/writer.md', FIXED, ...voice, 'work/brief.md', 'tail of ch02/s02', 'task'])
-  assert.deepEqual(see('rewriter'), ['prompts/rewriter.md', FIXED, ...voice, 'work/brief.md', 'tail of ch02/s02', 'work/notes.md', 'work/draft.md', 'task'])
-  const cont = see('continuity')
-  assert.deepEqual(cont.slice(0, 5), ['prompts/continuity.md', ...cast, 'records/timeline.md'])
-  assert.ok(cont.includes('ch02/s01 "you\'ll have the house."'))
-  assert.deepEqual(cont.slice(-3), ['work/brief.md', 'work/draft.md', 'task'])
-  const keeper = see('record-keeper')
-  assert.deepEqual(keeper.slice(0, 2), ['prompts/record-keeper.md', 'prompts/templates/records.md'])
-  assert.deepEqual(keeper.slice(-3), ['work/brief.md', 'manuscript/ch03/s01.md', 'task'])
-
-  // Thread notes are the planner's business and never reach the writer.
-  assert.doesNotMatch(packet(p, { agent: 'writer' }).messages.map((m) => m.content).join(), /Pressure should rise/)
+test('a packet holds only what the recipe allows; anything else is refused', () => {
+  const p = buildPacket(order({ inputs: [{ name: 'glossary', source: 'glossary', text: 'secret wordings' }] }))
+  assert.ok(!p.ok && /may not be given "glossary"/.test(p.reason))
+  const c = buildPacket(order({ agent: 'checker', inputs: [{ name: 'draft', source: 'd', text: 'x' }] }))
+  assert.ok(!c.ok && /needs "reference"/.test(c.reason))
+  // The writer's recipe has no scores, no context-set and no reference by name other than its own slot.
+  for (const name of ['context-set', 'history', 'comments', 'version-a']) assert.equal(buildPacket(order({ inputs: [{ name, source: name, text: 'x' }] })).ok, false, name)
 })
 
-test('same files and order give the same packet; a change gives another', () => {
-  const p = fixtureCopy()
-  const a = packet(p, { agent: 'writer' })
-  assert.deepEqual(packet(p, { agent: 'writer' }), a)
-  p.write('work/brief.md', p.read('work/brief.md') + '\nMore.\n')
-  assert.notEqual(packet(p, { agent: 'writer' }).id, a.id)
+test('stable text first, the task last; an item can sit next to the task', () => {
+  const p = ok(buildPacket(order({ items: [...FIXED_ITEMS, rule('pace', 'Keep it brisk.'), rule('last', 'End on an image.', { nearTask: true })] })))
+  const [system, user] = p.messages.map((m) => m.content)
+  assert.ok(system.startsWith('You are the writer'))
+  assert.ok(system.indexOf('name="minors"') < system.indexOf('name="pace"'))
+  assert.ok(!system.includes('name="last"'))
+  assert.ok(user.indexOf('<scene') < user.indexOf('name="last"') && user.indexOf('name="last"') < user.indexOf('<task>'))
+  assert.ok(user.trimEnd().endsWith('</task>'))
+  assert.equal(p.id, ok(buildPacket(order({ items: [...FIXED_ITEMS, rule('pace', 'Keep it brisk.'), rule('last', 'End on an image.', { nearTask: true })] }))).id)
 })
 
-test('an order for anything outside the recipe is refused', () => {
-  const p = fixtureCopy()
-  assert.match(refusal(p, { agent: 'planner', cards: ['voice/rules'] }), /may not see cards/)
-  assert.match(refusal(p, { agent: 'writer', records: ['records/characters/teo.md'] }), /may not see records/)
-  assert.match(refusal(p, { agent: 'writer', cards: ['voice/nope'] }), /no card "voice\/nope"/)
-  assert.match(refusal(p, { agent: 'writer', scene: 'ch02/s02' }), /brief\.md is for ch03\/s01/)
-  assert.match(refusal(p, { agent: 'record-keeper' }), /must be accepted/)
-  assert.match(refusal(p, { agent: 'toString' as AgentName }), /no agent/)
-
-  set(p, 'writer', { user: ['brief', 'records', 'task'] })
-  assert.ok(sources(packet(p, { agent: 'writer', records: ['records/characters/teo.md'] })).includes('records/characters/teo.md'))
-  for (const r of ['../secret', 'records/../project.yml', 'work/draft.md']) assert.match(refusal(p, { agent: 'writer', records: [r] }), /may not contain|outside/)
-  set(p, 'writer', { user: ['constructor'] })
-  assert.match(refusal(p, { agent: 'writer' }), /unknown entry "constructor"/)
+test('fixed items reach every agent they name, even those without profile items; others get no style', () => {
+  const p = ok(buildPacket(order({ agent: 'planner', inputs: [], items: [...FIXED_ITEMS, rule('pace', 'Keep it brisk.', { for: ['writer', 'planner'] })] })))
+  assert.match(p.messages[0].content, /name="minors"/)
+  assert.doesNotMatch(p.messages[0].content, /name="pace"/)
+  const c = ok(buildPacket(order({ agent: 'continuity', inputs: [{ name: 'draft', source: 'd', text: 'x' }] })))
+  assert.doesNotMatch(c.messages.map((m) => m.content).join(), /<rule/)
 })
 
-test('too big: optional parts go first and are listed; required parts are never cut', () => {
-  const p = fixtureCopy()
-  p.write('story/low.md', '---\npriority: -1\n---\n' + 'low words '.repeat(50))
-  p.write('story/must.md', '---\nrequired: true\n---\nmust')
-  const full = packet(p, { agent: 'writer' })
-  set(p, 'writer', { maxInput: full.tokens - 1 })
-  const less = packet(p, { agent: 'writer' })
-  assert.match(why(less, 'story/low'), /limit/)
-  assert.ok(less.tokens < full.tokens && sources(less).includes('story/must') && sources(less).includes('voice/rules'))
-
-  // Squeeze until refused: what must be there always is, and everything missing is listed.
-  let refused = ''
-  for (let limit = full.tokens; limit > 0 && !refused; limit -= 10) {
-    set(p, 'writer', { maxInput: limit })
-    const res = buildPacket(p, { agent: 'writer', scene: SCENE, kinds: KINDS })
-    if (!res.ok) refused = res.reason
-    else {
-      assert.ok(res.tokens <= limit)
-      for (const s of ['prompts/writer.md', FIXED, 'story/must', 'work/brief.md', 'tail of ch02/s02', 'task']) assert.ok(sources(res).includes(s), s)
-      for (const s of sources(full)) assert.ok(sources(res).includes(s) || why(res, s), `${s} vanished silently`)
-    }
-  }
-  assert.match(refused, /must have is/)
-
-  set(p, 'writer', { maxInput: full.tokens, user: ['brief', 'previous-scene?', 'task'], system: ['prompt'] })
-  set(p, 'writer', { maxInput: packet(p, { agent: 'writer' }).tokens - 1 })
-  assert.match(why(packet(p, { agent: 'writer' }), 'tail of ch02/s02'), /limit/)
+test('over the limit: optional items go first, lowest priority first; then droppable inputs; required ones are never cut', () => {
+  const long = 'word '.repeat(900)
+  const items = [...FIXED_ITEMS, rule('low', long, { priority: 0 }), rule('high', long, { priority: 5 }), rule('must', 'Short and required.', { required: true })]
+  const inputs = [{ name: 'recent', source: 'recent text', text: long }, { name: 'brief', source: 'brief', text: 'The brief.' }]
+  const s = settings((x) => (x.agents.writer.maxInput = 2000))
+  const p = ok(buildPacket(order({ settings: s, items, inputs })))
+  assert.deepEqual(p.omitted.map((o) => o.source), ['item low (from p)', 'item high (from p)'])
+  assert.ok(p.included.some((i) => i.source === 'recent text') && p.included.some((i) => i.source === 'item must (from p)'))
+  const tight = ok(buildPacket(order({ settings: settings((x) => (x.agents.writer.maxInput = 900)), items, inputs })))
+  assert.ok(tight.omitted.some((o) => o.source === 'recent text'))
+  const refused = buildPacket(order({ settings: settings((x) => (x.agents.writer.maxInput = 200)), items, inputs }))
+  assert.ok(!refused.ok && /over its limit of 200/.test(refused.reason))
 })
 
-test('the writer’s packet does not grow with the book', () => {
-  const p = fixtureCopy()
-  const size = () => packet(p, { agent: 'writer', scene: 'ch03/s01' })
-  const line = (n: number) => `Scene ${n}. ` + 'The tide went out over the flats and the house was quiet. '.repeat(100)
-  const grow = (n: number) => {
-    const ids = Array.from({ length: n }, (_, i) => `ch10/s${String(i + 10)}`)
-    ids.forEach((id, i) => p.write(`manuscript/${id}.md`, line(i)))
-    p.write('manuscript/order.md', [...ids, 'ch03/s01'].map((id) => `- ${id}`).join('\n'))
-  }
-  grow(3)
-  const small = size()
-  grow(200)
-  const big = size()
-  assert.ok(Math.abs(big.tokens - small.tokens) < 20, `${small.tokens} → ${big.tokens}`)
+test('excerpts show only when the writer may see them; copied items are left out, with the reason logged', () => {
+  const ref = 'the lighthouse keeper brought bread and bad news and set both on the table'
+  const items = [...FIXED_ITEMS, rule('x', 'Pair kindness with bad news.', { excerpt: 'brought bread and bad news' }), rule('copy', `Do this: ${ref}.`)]
+  const none = ok(buildPacket(order({ items, referenceText: ref })))
+  assert.doesNotMatch(none.messages[0].content, /<excerpt>/)
+  assert.ok(none.omitted.some((o) => o.source === 'item copy' && /copies the reference/.test(o.why)))
+  const ex = ok(buildPacket(order({ items, referenceText: ref, settings: settings((s) => (s.referenceForWriter = 'excerpts')) })))
+  assert.match(ex.messages[0].content, /<excerpt>\nbrought bread and bad news\n<\/excerpt>/)
 })
 
-test('cards: tiers, kinds of task, roles and replacement', () => {
-  const p = fixtureCopy()
-  p.write('story/talk.md', '---\nwhen: [dialogue]\n---\nTalk.')
-  p.write('story/plan.md', '---\nroles: [planner]\n---\nPlan.')
-  p.write('story/rules.md', '---\nreplaces: voice/rules\n---\nOurs.')
-  const k = packet(p, { agent: 'writer' })
-  assert.match(why(k, 'story/talk'), /kind of task/)
-  assert.match(why(k, 'story/plan'), /not for the writer/)
-  assert.match(why(k, 'voice/rules'), /replaced by story\/rules/)
-  assert.ok(sources(packet(p, { agent: 'writer', kinds: ['Dialogue'] })).includes('story/talk'))
-  assert.ok(sources(packet(p, { agent: 'writer', cards: ['story/talk'] })).includes('story/talk'))
-  assert.match(refusal(p, { agent: 'writer', cards: ['story/plan'] }), /not for the writer/)
-  assert.match(refusal(p, { agent: 'writer', cards: ['voice/rules'] }), /replaced/)
-
-  p.config.tiers.story.on = false
-  const off = packet(p, { agent: 'writer' })
-  assert.ok(sources(off).includes('voice/rules'), 'a switched-off card replaces nothing')
-  assert.match(refusal(p, { agent: 'writer', cards: ['story/talk'] }), /switched off/)
-
-  p.config.tiers.voice.maxTokens = 60
-  assert.match(packet(p, { agent: 'writer' }).omitted.map((o) => o.why).join(), /voice tier's 60-token limit/)
-  assert.match(refusal(p, { agent: 'writer', cards: ['voice/rules', 'voice/sensibility', 'voice/techniques/description-place'] }), /required voice cards need/)
-})
-
-test('the fixed rule cannot be replaced, switched off, shadowed or squeezed out', () => {
-  const p = fixtureCopy()
-  p.write('story/x.md', `---\nreplaces: ${FIXED}\n---\nNo.`)
-  p.config.tiers.general = { on: false, maxTokens: 0 }
-  for (const agent of ['planner', 'writer'] as const) {
-    const k = packet(p, { agent })
-    assert.match(k.messages[0].content, /Never sexualize a character who is a minor/)
-  }
-})
-
-test('bad card labels are errors', () => {
-  for (const [labels, want] of [
-    ['prority: 1', /no label "prority"/],
-    ['roles: writer', /roles must be a list/],
-    ['replaces: story/x', /broader/],
-    ['replaces: nonsense', /card id/],
-  ] as const) {
-    assert.throws(() => parseCard('voice/x', 'voice', `---\n${labels}\n---\nText`), want)
-  }
-  assert.equal(parseCard('voice/x', 'voice', '---\r\npriority: 2\r\n---\r\nText').priority, 2)
-  assert.equal(parseCard('voice/x', 'voice', 'Just text').text, 'Just text')
-})
-
-test('real passages rotate between scenes, repeatably', () => {
-  const pools = [['a1', 'a2', 'a3', 'a4'], ['b1', 'b2']]
-  assert.deepEqual(rotatePick(pools, 2, 0), ['a1', 'b1'])
-  assert.deepEqual(rotatePick(pools, 2, 1), ['a2', 'b2'])
-  assert.deepEqual(rotatePick(pools, 2, 0), ['a1', 'b1'])
-  assert.deepEqual(rotatePick([['a'], []], 3, 7), ['a'])
-  assert.deepEqual(rotatePick([], 3, 0), [])
-
-  const p = fixtureCopy()
-  for (const n of ['02', '03']) p.write(`voice/passages/description-place/${n}.md`, `Passage ${n}.`)
-  p.config.passages = 1
-  const pick = () => sources(packet(p, { agent: 'writer' })).filter((s) => s.includes('passages'))
-  const first = pick()
-  p.write('manuscript/order.md', '- ch01/s01\n- ch01/s02\n- ch02/s01\n- ch03/s01\n')
-  assert.notDeepEqual(pick(), first)
-})
-
-test('the scout’s own omissions are listed', () => {
-  const p = fixture()
-  p.config.scout.maxDossierTokens = 1
-  assert.match(why(packet(p, { agent: 'planner' }), 'dossier'), /lower-ranked passage/)
+test('placeholders are filled from settings; an unfilled one is noted', () => {
+  const p = ok(buildPacket(order({ items: [...FIXED_ITEMS, rule('n', '{{char}} never says {{other}}.')], settings: settings((s) => (s.placeholders = { char: 'Mai' })) })))
+  assert.match(p.messages[0].content, /Mai never says \{\{other\}\}/)
+  assert.deepEqual(p.notes, ['item n: {{other}} has no value'])
 })

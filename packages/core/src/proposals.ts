@@ -1,9 +1,9 @@
-import type { Project } from './project.ts'
+import type { Story } from './story.ts'
 
 /**
  * The updater stages its changes under work/proposed/: whole files mirror
- * records/ paths, and `<file>.append` holds lines to append. Gate C shows the
- * author this diff; applying it is the only way records change.
+ * state/ paths, and `<file>.append` holds lines to append. Gate C shows the
+ * author this diff; applying it is the only way the state changes.
  */
 export interface Proposal {
   target: string
@@ -12,12 +12,12 @@ export interface Proposal {
   previous: string
 }
 
-export function listProposals(project: Project): Proposal[] {
-  return project.list('work/proposed', '').map((f) => {
+export function listProposals(story: Story): Proposal[] {
+  return story.list('work/proposed', '').map((f) => {
     const rel = f.slice('work/proposed/'.length)
     const append = rel.endsWith('.append')
     const target = append ? rel.slice(0, -'.append'.length) : rel
-    return { target, kind: append ? 'append' : 'replace', content: project.read(f), previous: project.readOr(target) }
+    return { target, kind: append ? 'append' : 'replace', content: story.read(f), previous: story.readOr(target) }
   })
 }
 
@@ -32,11 +32,11 @@ export function renderProposals(ps: Proposal[]): string {
     .join('\n\n')
 }
 
-export function applyProposals(project: Project): string[] {
+export function applyProposals(story: Story): string[] {
   const applied: string[] = []
-  for (const p of listProposals(project)) {
+  for (const p of listProposals(story)) {
     const next = p.kind === 'append' ? p.previous.trimEnd() + '\n' + p.content : p.content
-    project.write(p.target, next)
+    story.write(p.target, next)
     applied.push(p.target)
   }
   return applied

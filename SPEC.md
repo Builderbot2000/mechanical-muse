@@ -1,7 +1,7 @@
 # Mechanical Muse: specification
 
 **Version:** 1.0 (2026-12-08)
-**Status:** Final design; not built. The code still follows [v0.2](docs/SPEC-v0.2.md). §10 says what carries over; §13 gives the reasoning.
+**Status:** Final design. Built 2026-12-08, tested on a fake API only; not yet run on DeepSeek. Not built yet: read ahead and the drift check (§6). [README.md](README.md) maps the design to the code. §13 gives the reasoning.
 
 [GOAL.md](GOAL.md) is the test the engine must pass. [requirements.xlsx](requirements.xlsx) holds past test results; its requirements still describe v0.2.
 

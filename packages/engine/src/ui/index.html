@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mechanical Muse</title>
+<style>
+  :root { --ink: #1d1d1f; --muted: #6e6e73; --line: #d9d9de; --bg: #fafaf7; --panel: #fff; --accent: #2f5d8a; --warn: #a3471c; --ok: #2c6e3f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; gap: 4px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 5; }
+  header b { margin-right: 16px; }
+  header button.tab { border: 0; background: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font: inherit; color: var(--muted); }
+  header button.tab.on { background: #ececf0; color: var(--ink); }
+  #budgetline { margin-left: auto; color: var(--muted); font-size: 13px; }
+  main { padding: 16px; max-width: 1200px; margin: 0 auto; }
+  section.view { display: none; } section.view.on { display: block; }
+  .cols { display: grid; grid-template-columns: 240px 1fr; gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+  h2 { font-size: 17px; margin: 0 0 8px; } h3 { font-size: 15px; margin: 12px 0 6px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; } .warn { color: var(--warn); } .ok { color: var(--ok); }
+  ul.list { list-style: none; padding: 0; margin: 0; } ul.list li { padding: 3px 6px; border-radius: 4px; cursor: pointer; } ul.list li:hover, ul.list li.on { background: #ececf0; }
+  input[type=text], input[type=number], textarea, select { font: inherit; padding: 5px 7px; border: 1px solid var(--line); border-radius: 5px; background: #fff; width: 100%; }
+  textarea { min-height: 70px; resize: vertical; }
+  button { font: inherit; padding: 5px 11px; border: 1px solid var(--line); border-radius: 5px; background: #fff; cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; } .row > * { flex: 0 0 auto; } .row .grow { flex: 1 1 200px; }
+  .item { border-top: 1px solid var(--line); padding: 8px 0; } .item:first-child { border-top: 0; }
+  .tag { display: inline-block; font-size: 12px; padding: 0 6px; border-radius: 10px; background: #ececf0; color: var(--muted); margin-left: 4px; }
+  .prose { font: 17px/1.7 Georgia, 'Iowan Old Style', serif; white-space: pre-wrap; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .quad { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .draft { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: #fff; max-height: 520px; overflow: auto; }
+  .draft.picked { outline: 2px solid var(--accent); }
+  pre { white-space: pre-wrap; font: 12.5px/1.45 ui-monospace, monospace; background: #f3f3f0; padding: 8px; border-radius: 5px; max-height: 480px; overflow: auto; }
+  #job { position: fixed; right: 16px; bottom: 16px; width: 420px; z-index: 6; display: none; }
+  #job pre { max-height: 200px; }
+  #toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; background: #222; color: #fff; padding: 8px 14px; border-radius: 6px; display: none; z-index: 7; max-width: 80vw; }
+  /* Reader */
+  #reader { display: grid; grid-template-columns: 1fr; gap: 16px; } #reader.panel { grid-template-columns: 1fr 340px; }
+  #page { max-width: 720px; margin: 0 auto; width: 100%; }
+  #page h2.chapter { font: 600 22px Georgia, serif; text-align: center; margin: 36px 0 18px; }
+  .scene { position: relative; margin-bottom: 8px; } .scene .tools { position: absolute; right: -8px; top: -4px; display: none; } .scene:hover .tools { display: block; }
+  .scene .tools button { font-size: 12px; padding: 1px 6px; }
+  .break { text-align: center; color: var(--muted); margin: 18px 0; }
+  .pending { border-left: 3px solid var(--accent); padding-left: 12px; }
+  #side { display: none; } #reader.panel #side { display: block; }
+  .flag { color: var(--warn); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <b>Mechanical Muse</b>
+  <button class="tab" data-view="library">Library</button>
+  <button class="tab" data-view="training">Training</button>
+  <button class="tab" data-view="reader">Reader</button>
+  <button class="tab" data-view="packets">Packets</button>
+  <button class="tab" data-view="budget">Budget</button>
+  <span id="budgetline"></span>
+</header>
+<main>
+  <section class="view" id="v-library"></section>
+  <section class="view" id="v-training"></section>
+  <section class="view" id="v-reader"></section>
+  <section class="view" id="v-packets"></section>
+  <section class="view" id="v-budget"></section>
+</main>
+<div id="job" class="card"></div>
+<div id="toast"></div>
+<script>
+const $ = (s, el = document) => el.querySelector(s)
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const S = { view: localStorage.view || 'library', profile: localStorage.profile || 'base', trainRef: localStorage.trainRef || '', work: localStorage.work || '', state: null, round: null }
+
+function toast(msg, ms = 3500) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (t.style.display = 'none'), ms) }
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || res.statusText)
+  return data
+}
+async function act(fn, ok) { try { const r = await fn(); if (ok) toast(ok); return r } catch (e) { toast(e.message, 6000); throw e } }
+/** POST that streams server-sent events: text pieces, then done or error. */
+async function stream(path, body, onText) {
+  const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText)
+  const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = ''; let result
+  for (;;) {
+    const { value, done } = await reader.read(); if (done) break
+    buf += dec.decode(value, { stream: true })
+    let i; while ((i = buf.indexOf('\n\n')) !== -1) {
+      const block = buf.slice(0, i); buf = buf.slice(i + 2)
+      const ev = block.match(/^event: (.*)$/m)?.[1]; const data = JSON.parse(block.match(/^data: (.*)$/m)?.[1] ?? 'null')
+      if (ev === 'text') onText(data); else if (ev === 'error') throw new Error(data); else if (ev === 'done') result = data
+    }
+  }
+  return result
+}
+
+function show(view) {
+  S.view = localStorage.view = view
+  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.view === view))
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === 'v-' + view))
+  ;({ library: renderLibrary, training: renderTraining, reader: renderReader, packets: renderPackets, budget: renderBudget })[view]()
+}
+document.querySelectorAll('.tab').forEach((b) => (b.onclick = () => show(b.dataset.view)))
+
+async function refreshState() {
+  S.state = await api('/api/state')
+  const b = S.state.budget
+  $('#budgetline').innerHTML = `${b.limit ? `$${b.spent.toFixed(2)} of $${b.limit.toFixed(2)}` : 'no budget set'}${b.limit && b.spent / b.limit >= b.warnAt ? ' <span class="warn">· budget running low</span>' : ''}${S.state.paid ? '' : ' · paid actions off'}`
+  renderJob(S.state.job)
+  return S.state
+}
+
+// ---------------------------------------------------------------- jobs
+let polling = false
+function renderJob(j) {
+  const el = $('#job')
+  if (!j) return void (el.style.display = 'none')
+  el.style.display = 'block'
+  el.innerHTML = `<div class="row"><b class="grow">${esc(j.what)}</b><span class="${j.state === 'failed' ? 'warn' : j.state === 'done' ? 'ok' : 'muted'}">${j.state}</span>
+    ${j.state === 'running' ? '<button id="jobstop">Stop after this step</button>' : '<button id="jobclose">Close</button>'}</div>
+    ${j.error ? `<div class="warn small">${esc(j.error)}</div>` : ''}<pre>${esc(j.log.slice(-40).join('\n'))}</pre>`
+  if ($('#jobstop')) $('#jobstop').onclick = () => act(() => api('/api/job/stop', {}), 'Stopping after the current step')
+  if ($('#jobclose')) $('#jobclose').onclick = () => (el.style.display = 'none')
+  if (j.state === 'running' && !polling) poll()
+}
+async function poll() {
+  polling = true
+  while (true) {
+    await new Promise((r) => setTimeout(r, 1500))
+    const j = await api('/api/job').catch(() => null)
+    renderJob(j)
+    if (!j || j.state !== 'running') { polling = false; await refreshState(); show(S.view); return }
+  }
+}
+async function job(path, body) { const j = await act(() => api(path, body)); renderJob(j) }
+
+// ---------------------------------------------------------------- library
+async function renderLibrary() {
+  const st = await refreshState()
+  const v = $('#v-library')
+  if (!st.profiles.includes(S.profile) && !S.profile.startsWith('works/')) S.profile = 'base'
+  let p
+  try { p = await api('/api/profile?ref=' + encodeURIComponent(S.profile)) } catch (e) { p = null; toast(e.message) }
+  const r = p?.resolved
+  v.innerHTML = `<div class="cols"><div>
+    <div class="card"><h2>Profiles</h2><ul class="list">${st.profiles.map((n) => `<li data-ref="${esc(n)}" class="${n === S.profile ? 'on' : ''}">${esc(n)}</li>`).join('')}</ul>
+      <h3>Works</h3><ul class="list">${st.works.map((n) => `<li data-ref="works/${esc(n)}" class="${'works/' + n === S.profile ? 'on' : ''}">${esc(n)}</li>`).join('') || '<li class="muted">none</li>'}</ul>
+      <h3>References</h3><ul class="list">${st.references.map((n) => `<li class="muted">${esc(n)}</li>`).join('') || '<li class="muted">none</li>'}</ul></div>
+    <div class="card"><h3>New profile</h3><input type="text" id="np-name" placeholder="name"><input type="text" id="np-parents" placeholder="parents, comma-separated (default base)" style="margin-top:4px"><input type="text" id="np-ref" placeholder="reference (optional)" style="margin-top:4px"><div class="row"><button id="np-go">Create</button></div>
+      <h3>New work</h3><input type="text" id="nw-name" placeholder="name"><input type="text" id="nw-parents" placeholder="parents (default base)" style="margin-top:4px"><div class="row"><button id="nw-go">Create</button></div>
+      <h3>New reference</h3><input type="text" id="nr-name" placeholder="name"><textarea id="nr-text" placeholder="paste the text, or a written guideline"></textarea>
+      <div class="row"><select id="nr-kind"><option value="text">book or text</option><option value="guideline">guideline</option></select><input type="text" id="nr-ex" placeholder="leave out chapters, e.g. 1" style="width:150px"></div><div class="row"><button id="nr-go">Add</button></div></div>
+  </div><div>${r ? `
+    <div class="card"><div class="row"><h2 class="grow">${esc(S.profile)}</h2><button id="p-undo" ${p.history.length ? '' : 'disabled'}>Undo last change</button>${S.profile.startsWith('works/') ? '' : '<button id="p-copy">Copy…</button><button id="p-archive">Archive</button>'}</div>
+      <div class="small muted">Inherits, nearest first: ${r.chain.slice(1).map(esc).join(' → ') || 'nothing'} · reference: ${esc(r.reference || 'none')} · the writer sees: ${esc(r.settings.referenceForWriter)}</div>
+      <div class="row small"><label>Parents <input type="text" id="p-parents" value="${esc(p.profile.parents.join(', '))}" style="width:260px"></label><label>Reference <input type="text" id="p-ref" value="${esc(p.profile.reference || '')}" style="width:160px"></label><button id="p-save-meta">Save</button></div></div>
+    <div class="card"><h2>Items <span class="muted small">most important first</span></h2>${r.items.map((i) => `<div class="item"><div class="row"><b class="grow">${esc(i.name)}${i.fixed ? '<span class="tag">fixed</span>' : `<span class="tag">from ${esc(i.from)}</span>${i.replaces.length ? `<span class="tag">replaces ${esc(i.replaces.join(', '))}</span>` : ''}`}<span class="tag">for ${esc(i.for.join(', '))}</span>${i.nearTask ? '<span class="tag">next to the task</span>' : ''}${i.priority && i.priority !== Infinity ? `<span class="tag">priority ${i.priority}</span>` : ''}</b>
+        ${i.fixed ? '' : `<button data-edit="${esc(i.name)}">Edit</button>${i.from === S.profile ? `<button data-remove="${esc(i.name)}">Delete</button>` : `<button data-off="${esc(i.name)}">Switch off here</button>`}`}</div>
+        <div class="small" style="white-space:pre-wrap">${esc(i.text)}</div>${i.excerpt ? `<div class="small muted">excerpt: ${esc(i.excerpt)}</div>` : ''}${i.examples.map((e) => `<div class="small muted">before: ${esc(e.before)}<br>after: ${esc(e.after)}</div>`).join('')}</div>`).join('')}
+      ${r.off.length ? `<div class="small muted">Switched off: ${r.off.map((o) => `${esc(o.name)} (by ${esc(o.by)}) <a href="#" data-remove="${esc(o.name)}">undo</a>`).join(', ')}</div>` : ''}
+      <h3>Add or replace an item in ${esc(S.profile)}</h3>
+      <div class="row"><input type="text" id="it-name" placeholder="name, e.g. dialogue-rhythm" style="width:240px"><input type="text" id="it-for" placeholder="for (default writer)" style="width:180px"><label><input type="checkbox" id="it-near"> next to the task</label><input type="number" id="it-pri" placeholder="priority" style="width:90px"></div>
+      <textarea id="it-text" placeholder="What the agent should do. Use {{name}} for names a profile fills in."></textarea><input type="text" id="it-ex" placeholder="excerpt from the reference (optional; shown only when the writer may see excerpts)" style="margin-top:4px">
+      <div class="row"><button class="primary" id="it-save">Save item</button></div></div>
+    <div class="card"><h2>Settings</h2><div class="small muted">This profile's own settings (JSON). Everything else is inherited.</div>
+      <textarea id="p-settings" style="min-height:120px;font-family:ui-monospace,monospace;font-size:12.5px">${esc(JSON.stringify(p.profile.settings, null, 2))}</textarea><div class="row"><button id="p-save-settings">Save settings</button><details><summary class="small">Resolved settings</summary><pre>${esc(JSON.stringify(r.settings, null, 2))}</pre></details></div></div>
+    <div class="card"><h2>History</h2><div class="small">${p.history.slice().reverse().map((h) => `<div>${esc(h.at.slice(0, 19).replace('T', ' '))} · ${esc(h.what)}</div>`).join('') || '<span class="muted">No changes yet.</span>'}</div></div>` : ''}
+  </div></div>`
+  v.querySelectorAll('[data-ref]').forEach((li) => (li.onclick = () => { S.profile = localStorage.profile = li.dataset.ref; renderLibrary() }))
+  const csv = (s) => s.split(',').map((x) => x.trim()).filter(Boolean)
+  $('#np-go').onclick = () => act(() => api('/api/profile/new', { name: $('#np-name').value.trim(), parents: $('#np-parents').value.trim() ? csv($('#np-parents').value) : undefined, reference: $('#np-ref').value.trim() }), 'Created').then(() => { S.profile = $('#np-name').value.trim(); renderLibrary() })
+  $('#nw-go').onclick = () => act(() => api('/api/work/new', { name: $('#nw-name').value.trim(), parents: csv($('#nw-parents').value) }), 'Created').then(renderLibrary)
+  $('#nr-go').onclick = () => act(() => api('/api/reference/add', { name: $('#nr-name').value.trim(), text: $('#nr-text').value, kind: $('#nr-kind').value, exclude: csv($('#nr-ex').value).map(Number) }), 'Added').then(renderLibrary)
+  if (!r) return
+  const ref = S.profile
+  $('#p-undo').onclick = () => act(() => api('/api/profile/undo', { ref }), 'Undone').then(renderLibrary)
+  if ($('#p-copy')) $('#p-copy').onclick = () => { const to = prompt('Name of the copy'); if (to) act(() => api('/api/profile/copy', { from: ref, to }), 'Copied').then(renderLibrary) }
+  if ($('#p-archive')) $('#p-archive').onclick = () => confirm(`Archive ${ref}?`) && act(() => api('/api/archive', { kind: 'profiles', name: ref }), 'Archived').then(() => { S.profile = 'base'; renderLibrary() })
+  $('#p-save-meta').onclick = () => act(() => api('/api/profile/update', { ref, parents: csv($('#p-parents').value), reference: $('#p-ref').value.trim() }), 'Saved').then(renderLibrary)
+  $('#p-save-settings').onclick = () => act(() => api('/api/profile/update', { ref, settings: JSON.parse($('#p-settings').value || '{}') }), 'Saved').then(renderLibrary)
+  v.querySelectorAll('[data-off]').forEach((b) => (b.onclick = () => act(() => api('/api/profile/edit', { ref, edits: [{ op: 'off', name: b.dataset.off }] }), 'Switched off').then(renderLibrary)))
+  v.querySelectorAll('[data-remove]').forEach((b) => (b.onclick = (e) => { e.preventDefault(); act(() => api('/api/profile/edit', { ref, edits: [{ op: 'remove', name: b.dataset.remove }] }), 'Done').then(renderLibrary) }))
+  v.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => {
+    const i = r.items.find((x) => x.name === b.dataset.edit)
+    $('#it-name').value = i.name; $('#it-text').value = i.text; $('#it-for').value = i.for.join(', '); $('#it-near').checked = i.nearTask; $('#it-pri').value = i.priority || ''; $('#it-ex').value = i.excerpt || ''
+    $('#it-text').focus()
+  }))
+  $('#it-save').onclick = () => {
+    const item = { text: $('#it-text').value, for: $('#it-for').value.trim() ? csv($('#it-for').value) : ['writer'], nearTask: $('#it-near').checked, required: false, priority: Number($('#it-pri').value || 0), examples: [], ...($('#it-ex').value.trim() ? { excerpt: $('#it-ex').value.trim() } : {}) }
+    const old = r.items.find((x) => x.name === $('#it-name').value.trim()); if (old && old.from === ref) item.examples = old.examples
+    act(() => api('/api/profile/edit', { ref, edits: [{ op: 'set', name: $('#it-name').value.trim(), item }] }), 'Saved').then(renderLibrary)
+  }
+}
+
+// ---------------------------------------------------------------- training
+async function renderTraining() {
+  const st = await refreshState()
+  const refs = [...st.profiles, ...st.works.map((w) => 'works/' + w)]
+  if (!refs.includes(S.trainRef)) S.trainRef = refs.find((r) => r !== 'base') || refs[0]
+  const v = $('#v-training')
+  const ref = S.trainRef
+  const t = await api('/api/training?ref=' + encodeURIComponent(ref))
+  const open = t.rounds.find((r) => r.state !== 'done')
+  const last = t.rounds.at(-1)
+  const busy = st.job?.state === 'running'
+  const paid = st.paid && !busy
+  const P = (attrs) => `${attrs} ${paid ? '' : 'disabled title="Paid actions are off, or a job is running"'}`
+  const prompts = t.session.prompts
+  v.innerHTML = `<div class="cols"><div>
+    <div class="card"><h2>Profile to train</h2><select id="tr-ref">${refs.map((r) => `<option ${r === ref ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>
+      <div class="small muted" style="margin-top:6px">Edits go to this profile. ${t.hasReference ? 'It has a reference or guideline.' : 'No reference: write prompts by hand; training is steered.'}</div></div>
+    <div class="card"><h2>Scene prompts</h2>${prompts.map((p) => `<div class="small"><b>${p.id}</b> <span class="tag">${p.variation}</span>${p.heldBack ? '<span class="tag">held back</span>' : ''}<br>${p.heldBack ? '<span class="muted">(hidden: a fair test)</span>' : esc(p.text)}</div>`).join('') || '<div class="muted small">none yet</div>'}
+      <textarea id="tp-text" placeholder="Write a new scene to practice on" style="margin-top:8px"></textarea><div class="row"><label class="small"><input type="checkbox" id="tp-held"> held back</label><button id="tp-add">Add</button><button ${P('id="tp-make"')}>Make prompts</button></div></div>
+    <div class="card"><h2>Held-back checks</h2><div class="small">${t.session.heldBack.map((h) => `<span class="${h.passed ? 'ok' : 'warn'}">${h.passed ? 'pass' : 'fail'}</span> after round ${h.afterRound}`).join('<br>') || '<span class="muted">none yet</span>'}</div>
+      ${t.finished ? '<div class="ok small">Training can end: the held-back scenes passed.</div>' : ''}<div class="row"><button ${P('id="t-check"')}>Run the check</button></div></div>
+    <div class="card"><h2>Glossary</h2><div class="small">${t.glossary.map((g) => `<div><b>${esc(g.name)}</b> ${g.worked ? '<span class="ok">worked</span>' : '<span class="warn">did not work</span>'}<br>"${esc(g.wording)}"<br><span class="muted">${esc(g.effect)}</span></div>`).join('') || '<span class="muted">The evaluator\'s record of what wordings make the writer do.</span>'}</div></div>
+  </div><div>
+    <div class="card"><div class="row"><h2 class="grow">Rounds</h2>
+      <button ${P(`id="t-round" ${open ? 'disabled' : ''}`)}>Start a steered round</button><button ${P(`id="t-auto1" ${open ? 'disabled' : ''}`)}>Automatic round</button>
+      <input type="number" id="t-n" value="5" style="width:60px"><button ${P(`id="t-train" ${open ? 'disabled' : ''}`)}>Train automatically</button><button ${P(`id="t-prune" ${open ? 'disabled' : ''}`)}>Test each item</button></div>
+      <div class="small muted">${t.rounds.filter((r) => r.state === 'done').map((r) => `Round ${r.n} (${r.mode}${r.kind === 'prune' ? ', removal test' : ''}): <span class="${r.result === 'kept' ? 'ok' : 'warn'}">${r.result}</span> · ${esc(r.why || '')}`).join('<br>')}</div></div>
+    <div id="t-round-view"></div>
+    <div class="card"><div class="row"><h2 class="grow">Four-way test</h2><button ${P('id="t-four"')}>Start</button></div><div id="t-four-view"></div></div>
+  </div></div>`
+  $('#tr-ref').onchange = (e) => { S.trainRef = localStorage.trainRef = e.target.value; renderTraining() }
+  $('#tp-add').onclick = () => act(() => api('/api/training/prompt', { ref, text: $('#tp-text').value, heldBack: $('#tp-held').checked }), 'Added').then(renderTraining)
+  const J = (action, extra = {}) => job('/api/training/job', { ref, action, ...extra })
+  $('#tp-make').onclick = () => J('prompts')
+  $('#t-check').onclick = () => J('check')
+  $('#t-round').onclick = () => J('round')
+  $('#t-auto1').onclick = () => J('auto-round')
+  $('#t-train').onclick = () => J('train', { rounds: Number($('#t-n').value) })
+  $('#t-prune').onclick = () => J('prune', { mode: 'steered' })
+  $('#t-four').onclick = () => J('fourway')
+  renderRound(open || last, ref, P, J)
+  renderFourWay(t.fourway.at(-1), ref)
+}
+
+function renderRound(r, ref, P, J) {
+  const el = $('#t-round-view')
+  if (!r) return void (el.innerHTML = '')
+  const head = `<div class="row"><h2 class="grow">Round ${r.n} <span class="tag">${r.mode}</span>${r.kind === 'prune' ? '<span class="tag">removal test</span>' : ''}<span class="tag">${r.state}</span></h2>${r.state !== 'done' ? '<button id="r-discard">Discard round</button>' : ''}</div>`
+  let body = ''
+  if (r.state === 'review') {
+    body = `<div class="small muted">Select text in a draft, then say what is wrong. ${r.mode === 'steered' ? 'When done, ask the evaluator to turn your comments into edits.' : ''}</div>
+      ${r.drafts.map((d) => `<h3>${d.id}</h3><div class="small muted">${esc(d.prompt)}</div><div class="draft prose" data-scene="${d.id}">${esc(d.before)}</div>`).join('')}
+      <div class="card" style="margin-top:12px"><div class="small">Highlighted: <i id="c-quote" class="muted">(select text in a draft)</i></div><textarea id="c-text" placeholder="What is wrong here?"></textarea><div class="row"><button id="c-add">Add comment</button></div>
+      ${r.comments.map((c, i) => `<div class="small">${c.scene}${c.quote ? ` "<i>${esc(c.quote)}</i>"` : ''}: ${esc(c.text)} <a href="#" data-un="${i}">remove</a></div>`).join('')}
+      <div class="row"><button class="primary" ${P(`id="r-propose" ${r.comments.length ? '' : 'disabled'}`)}>Ask the evaluator for edits</button></div></div>`
+  } else if (r.state === 'question') {
+    body = `<div class="card"><b>The evaluator asks:</b> ${esc(r.question)}<textarea id="q-text"></textarea><div class="row"><button class="primary" ${P('id="q-go"')}>Answer</button></div></div>`
+  } else if (r.state === 'proposed') {
+    body = `${r.faults.length ? `<h3>Faults found</h3>${r.faults.map((f) => `<div class="small">· ${esc(f.what)} <span class="muted">${esc(f.scenes.join(', '))}${f.quote ? ` "${esc(f.quote)}"` : ''}</span></div>`).join('')}` : ''}
+      <h3>Proposed edits <span class="small muted">untick to leave out; change the text if you like</span></h3>
+      ${r.proposals.map((e, i) => `<div class="item"><label><input type="checkbox" data-pi="${i}" checked> <b>${e.op} ${esc(e.name)}</b></label> <span class="small muted">${esc(e.why || '')}</span>
+        ${e.op === 'set' ? `<textarea data-pt="${i}">${esc(e.item.text)}</textarea>` : ''}${e.note ? `<div class="small muted">note for the writer's next draft: ${esc(e.note)}</div>` : ''}</div>`).join('')}
+      <div class="row"><button class="primary" ${P('id="p-approve"')}>Approve and redraft</button></div>`
+  } else if (r.state === 'compare') {
+    body = r.mode === 'steered' ? `<div class="small muted">Which version of each scene do you prefer? You are not told which is new.</div>${r.drafts.map((d) => `<h3>${d.id}</h3><div class="small muted">${esc(d.prompt)}</div>
+        <div class="pair"><div><div class="draft prose ${r.picks[d.id] === 'A' ? 'picked' : ''}">${esc(d.A)}</div><div class="row"><button data-pick="${d.id}:A">Prefer A</button></div></div>
+        <div><div class="draft prose ${r.picks[d.id] === 'B' ? 'picked' : ''}">${esc(d.B)}</div><div class="row"><button data-pick="${d.id}:B">Prefer B</button></div></div></div>`).join('')}`
+      : `<div class="row"><button class="primary" ${P('id="r-compare"')}>Run the comparer</button></div>`
+  } else {
+    body = `<div class="${r.result === 'kept' ? 'ok' : 'warn'}"><b>${r.result}</b>: ${esc(r.why || '')}</div>
+      <div class="small">Tried: ${r.tried.map((e) => `${e.op} ${esc(e.name)}${e.op === 'set' ? `: ${esc(e.item.text)}` : ''}`).join('; ') || 'nothing'}</div>
+      ${r.terms.map((x) => `<div class="small muted">Term check ${esc(x.name)}: ${x.matched ? 'matched' : 'did not match'} — ${esc(x.description)}</div>`).join('')}
+      ${r.drafts.map((d) => `<details><summary>${d.id}${r.picks[d.id] ? ` · you preferred the ${(r.picks[d.id] === 'A') === (r.shownFirst?.[d.id] === 'before') ? 'old' : 'new'} version` : ''}</summary><div class="pair"><div><div class="small muted">before</div><div class="draft prose">${esc(d.before)}</div></div><div><div class="small muted">after</div><div class="draft prose">${esc(d.after)}</div></div></div></details>`).join('')}`
+  }
+  el.innerHTML = `<div class="card">${head}${body}</div>`
+  const n = r.n
+  if ($('#r-discard')) $('#r-discard').onclick = () => confirm('Discard this round? Its drafts are kept.') && act(() => api('/api/training/discard', { ref, round: n })).then(renderTraining)
+  let sel = { scene: '', quote: '' }
+  el.querySelectorAll('.draft[data-scene]').forEach((d) => d.addEventListener('mouseup', () => {
+    const s = window.getSelection().toString().trim()
+    if (s) { sel = { scene: d.dataset.scene, quote: s }; $('#c-quote').textContent = `${sel.scene}: "${s.slice(0, 200)}"` }
+  }))
+  if ($('#c-add')) $('#c-add').onclick = () => {
+    const scene = sel.scene || r.scenes[0]
+    act(() => api('/api/training/comment', { ref, round: n, scene, quote: sel.quote, text: $('#c-text').value })).then(renderTraining)
+  }
+  el.querySelectorAll('[data-un]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); act(() => api('/api/training/uncomment', { ref, round: n, index: Number(a.dataset.un) })).then(renderTraining) }))
+  if ($('#r-propose')) $('#r-propose').onclick = () => J('propose', { round: n })
+  if ($('#q-go')) $('#q-go').onclick = () => J('answer', { round: n, text: $('#q-text').value })
+  if ($('#p-approve')) $('#p-approve').onclick = () => {
+    const edits = r.proposals.map((e, i) => {
+      if (!el.querySelector(`[data-pi="${i}"]`).checked) return null
+      return e.op === 'set' ? { ...e, item: { ...e.item, text: el.querySelector(`[data-pt="${i}"]`).value } } : e
+    }).filter(Boolean)
+    J('approve', { round: n, edits })
+  }
+  el.querySelectorAll('[data-pick]').forEach((b) => (b.onclick = () => { const [scene, choice] = b.dataset.pick.split(':'); act(() => api('/api/training/pick', { ref, round: n, scene, choice })).then(renderTraining) }))
+  if ($('#r-compare')) $('#r-compare').onclick = () => J('compare', { round: n })
+}
+
+function renderFourWay(f, ref) {
+  const el = $('#t-four-view')
+  if (!f) return void (el.innerHTML = '<div class="small muted">Run once in stage 1: the same four new scenes, written four ways, read blind. Pick your favorite in each.</div>')
+  el.innerHTML = `${f.results ? `<h3>Results</h3>${f.results.map((x) => `<div class="small"><b>${x.count}</b> · ${esc(x.meaning)}</div>`).join('')}` : '<div class="small muted">Pick a favorite in every scene to see which version each was.</div>'}
+    ${f.scenes.map((s) => `<h3>${s.id}</h3><div class="small muted">${esc(s.text)}</div><div class="quad">${s.drafts.map((d) => `<div><div class="draft prose ${f.picks[s.id] === d.letter ? 'picked' : ''}">${esc(d.text)}</div><div class="row"><button data-fw="${s.id}:${d.letter}">Favorite: ${d.letter}</button>${d.version ? `<span class="tag">${d.version}</span>` : ''}</div></div>`).join('')}</div>`).join('')}`
+  el.querySelectorAll('[data-fw]').forEach((b) => (b.onclick = () => { const [scene, letter] = b.dataset.fw.split(':'); act(() => api('/api/fourway/pick', { ref, n: f.n, scene, letter })).then(renderTraining) }))
+}
+
+// ---------------------------------------------------------------- reader
+async function renderReader() {
+  const st = await refreshState()
+  const v = $('#v-reader')
+  if (!st.works.includes(S.work)) S.work = st.works[0] || ''
+  if (!S.work) return void (v.innerHTML = '<div class="card">No works yet. Create one in the Library.</div>')
+  const w = await api('/api/work?name=' + encodeURIComponent(S.work))
+  const busy = st.job?.state === 'running'
+  const paid = st.paid && !busy
+  const dis = paid ? '' : 'disabled'
+  const take = w.takes.at(-1)
+  v.innerHTML = `<div class="row"><select id="rd-work">${st.works.map((n) => `<option ${n === S.work ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><span class="grow"></span><button id="rd-panel">Story panel</button></div>
+  <div id="reader" class="${localStorage.panel === '1' ? 'panel' : ''}"><div id="page">
+    ${w.chapters.map((c) => `<h2 class="chapter">${esc(c.chapter.replace('ch', 'Chapter '))}</h2>${c.scenes.map((s, i) => `${i ? '<div class="break">* * *</div>' : ''}<div class="scene" data-id="${s.id}"><div class="tools"><button data-edit="${s.id}">Edit</button><button data-fork="${s.id}">Fork here</button></div>
+      <div class="prose" data-text="${s.id}">${esc(s.text)}</div>${w.flags.filter((f) => f.scene === s.id).map((f) => `<div class="flag">⚑ ${esc(f.what)}</div>`).join('')}</div>`).join('')}`).join('') || '<p class="muted" style="text-align:center">The story starts here.</p>'}
+    <div id="pending">${take ? `<div class="pending"><div class="small muted">${esc(w.next)} · take ${take.n} of ${w.takes.length}</div><div class="prose" id="take-text">${esc(take.text)}</div>
+      <div class="row"><button class="primary" id="tk-keep" ${dis}>Keep</button><button id="tk-retry" ${dis}>Retry</button><button id="tk-edit">Edit, then keep</button></div></div>` : ''}</div>
+    <div class="card" style="margin-top:24px"><input type="text" id="rd-dir" placeholder="What happens next? (optional)"><div class="row"><button class="primary" id="rd-cont" ${dis}>Continue</button><label class="small"><input type="checkbox" id="rd-newch"> new chapter</label>
+      <span class="grow"></span><input type="number" id="rd-n" value="3" style="width:60px"><button id="rd-chapter" ${dis}>Write a chapter</button></div>
+      <div class="small muted">Select text in the story to revise it.</div></div>
+  </div><div id="side">
+    <div class="card"><h2>Story state</h2><ul class="list small">${w.state.map((p) => `<li data-state="${esc(p)}">${esc(p.slice(6))}${w.handEdits[p] ? ' <span class="tag">hand-edited</span>' : ''}</li>`).join('')}</ul><div id="st-edit"></div></div>
+    <div class="card"><h2>Flags</h2>${w.flags.map((f) => `<div class="flag">${esc(f.scene)}: ${esc(f.what)}</div>`).join('') || '<div class="small muted">none</div>'}${w.flags.length ? '<div class="row"><button id="fl-clear">Clear all</button></div>' : ''}</div>
+    <div class="card"><h2>Set up from the reference</h2><textarea id="su-premise" placeholder="Premise"></textarea><div class="row"><input type="number" id="su-scenes" value="6" style="width:70px"> scenes <input type="number" id="su-words" value="6000" style="width:90px"> words <button id="su-go" ${dis}>Set up</button></div></div>
+    <div class="card small"><a href="#" id="rd-packets">This work's packets</a> · its profile is <a href="#" id="rd-prof">works/${esc(S.work)}</a></div>
+  </div></div>`
+  const name = S.work
+  const page = $('#page')
+  const key = 'scroll:' + name
+  window.scrollTo(0, Number(localStorage[key] || 0))
+  window.onscroll = () => { if (S.view === 'reader') localStorage[key] = String(window.scrollY) }
+  $('#rd-work').onchange = (e) => { S.work = localStorage.work = e.target.value; renderReader() }
+  $('#rd-panel').onclick = () => { localStorage.panel = localStorage.panel === '1' ? '0' : '1'; $('#reader').classList.toggle('panel') }
+  $('#rd-packets').onclick = (e) => { e.preventDefault(); S.packetOwner = 'work:' + name; show('packets') }
+  $('#rd-prof').onclick = (e) => { e.preventDefault(); S.profile = localStorage.profile = 'works/' + name; show('library') }
+  const streamInto = async (path, body, target) => {
+    target.textContent = ''
+    return act(() => stream(path, body, (t) => { target.textContent += t }))
+  }
+  $('#rd-cont').onclick = async () => {
+    $('#pending').innerHTML = `<div class="pending"><div class="small muted">planning, then writing…</div><div class="prose" id="live"></div></div>`
+    await streamInto('/api/work/continue', { name, direction: $('#rd-dir').value, newChapter: $('#rd-newch').checked }, $('#live')).finally(renderReader)
+  }
+  if ($('#tk-retry')) $('#tk-retry').onclick = async () => { await streamInto('/api/work/retry', { name, scene: w.next }, $('#take-text')).finally(renderReader) }
+  if ($('#tk-keep')) $('#tk-keep').onclick = () => act(() => api('/api/work/keep', { name, scene: w.next, take: take.n }), 'Kept. Continuity and state update in the background').then(renderReader)
+  if ($('#tk-edit')) $('#tk-edit').onclick = () => {
+    const t = $('#take-text'); t.outerHTML = `<textarea id="take-edit" style="min-height:300px" class="prose">${esc(take.text)}</textarea>`
+    $('#tk-edit').textContent = 'Keep my version'; $('#tk-edit').onclick = () => act(() => api('/api/work/keep', { name, scene: w.next, take: take.n, text: $('#take-edit').value }), 'Kept').then(renderReader)
+  }
+  $('#rd-chapter').onclick = () => job('/api/work/chapter', { name, scenes: Number($('#rd-n').value), direction: $('#rd-dir').value, newChapter: $('#rd-newch').checked })
+  $('#su-go').onclick = () => job('/api/work/setup', { name, premise: $('#su-premise').value, scenes: Number($('#su-scenes').value), words: Number($('#su-words').value) })
+  if ($('#fl-clear')) $('#fl-clear').onclick = () => act(() => api('/api/work/clear-flags', { name })).then(renderReader)
+  page.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => {
+    const id = b.dataset.edit; const el = page.querySelector(`[data-text="${id}"]`)
+    const text = el.textContent; el.outerHTML = `<textarea id="ed-${id.replace('/', '-')}" class="prose" style="min-height:300px">${esc(text)}</textarea><div class="row"><button class="primary" id="ed-save">Save</button><button id="ed-cancel">Cancel</button></div>`
+    $('#ed-save').onclick = () => act(() => api('/api/work/edit', { name, scene: id, text: $(`#ed-${id.replace('/', '-')}`).value }), 'Saved').then(renderReader)
+    $('#ed-cancel').onclick = renderReader
+  }))
+  page.querySelectorAll('[data-fork]').forEach((b) => (b.onclick = () => { const as = prompt('Name of the new work'); if (as) act(() => api('/api/work/fork', { name, scene: b.dataset.fork, as }), 'Forked').then(renderReader) }))
+  page.querySelectorAll('[data-text]').forEach((el) => el.addEventListener('mouseup', async () => {
+    const selection = window.getSelection().toString().trim()
+    if (!selection || !S.state.paid) return
+    const instruction = prompt('What should change in the selected text?')
+    if (!instruction) return
+    const box = document.createElement('div'); box.className = 'card'; box.innerHTML = '<div class="small muted">revising…</div><div class="prose" id="rv"></div>'
+    el.after(box)
+    const res = await streamInto('/api/work/revise', { name, scene: el.dataset.text, selection, instruction }, $('#rv')).catch(() => null)
+    if (!res) return box.remove()
+    box.insertAdjacentHTML('beforeend', '<div class="row"><button class="primary" id="rv-ok">Accept</button><button id="rv-no">Reject</button></div>')
+    $('#rv-ok').onclick = () => act(() => api('/api/work/replace', { name, scene: el.dataset.text, selection, replacement: res.replacement }), 'Revised').then(renderReader)
+    $('#rv-no').onclick = () => box.remove()
+  }))
+  v.querySelectorAll('[data-state]').forEach((li) => (li.onclick = async () => {
+    const path = li.dataset.state; const s = await api(`/api/work/state?name=${encodeURIComponent(name)}&path=${encodeURIComponent(path)}`)
+    $('#st-edit').innerHTML = `<h3>${esc(path)}</h3><textarea id="st-text" style="min-height:220px;font-size:13px">${esc(s.content)}</textarea><div class="row"><button id="st-save">Save</button>${w.handEdits[path] ? '<button id="st-release">Let the record keeper update it</button>' : ''}</div>`
+    $('#st-save').onclick = () => act(() => api('/api/work/state', { name, path, content: $('#st-text').value }), 'Saved; the record keeper will not overwrite it').then(renderReader)
+    if ($('#st-release')) $('#st-release').onclick = () => act(() => api('/api/work/release', { name, path })).then(renderReader)
+  }))
+}
+
+// ---------------------------------------------------------------- packets
+async function renderPackets() {
+  const st = await refreshState()
+  const owners = [...st.profiles.map((p) => 'training:' + p), ...st.works.flatMap((w) => ['work:' + w, 'training:works/' + w])]
+  if (!owners.includes(S.packetOwner)) S.packetOwner = owners[0]
+  const q = S.packetOwner.startsWith('work:') ? 'work=' + encodeURIComponent(S.packetOwner.slice(5)) : 'ref=' + encodeURIComponent(S.packetOwner.slice(9))
+  const list = await api('/api/packets?' + q).catch(() => [])
+  const v = $('#v-packets')
+  v.innerHTML = `<div class="cols"><div class="card"><select id="pk-owner">${owners.map((o) => `<option ${o === S.packetOwner ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>
+    <ul class="list small" style="margin-top:8px">${list.map((p) => `<li data-file="${esc(p.file)}">${esc(p.agent)} · ${esc(p.label)}<br><span class="muted">~${p.tokens} tok · ${esc(p.result)}${p.omitted ? ` · ${p.omitted} left out` : ''}</span></li>`).join('') || '<li class="muted">No packets yet.</li>'}</ul></div><div id="pk-view" class="card"><div class="muted">Every model call: exactly what went in, what was left out and why, and the reply.</div></div></div>`
+  $('#pk-owner').onchange = (e) => { S.packetOwner = e.target.value; renderPackets() }
+  v.querySelectorAll('[data-file]').forEach((li) => (li.onclick = async () => {
+    v.querySelectorAll('[data-file]').forEach((x) => x.classList.toggle('on', x === li))
+    const p = await api(`/api/packet?${q}&file=${encodeURIComponent(li.dataset.file)}`)
+    $('#pk-view').innerHTML = `<h2>${esc(p.agent)} · ${esc(p.label)}</h2><div class="small muted">~${p.tokens} of ${p.limit} tokens · ${esc(p.model)} (${esc(p.effort)}) · ${esc(p.result)} · ${esc(p.at)}${p.usage ? ` · ${p.usage.input} in / ${p.usage.output} out (${p.usage.reasoning} reasoning)` : ''}</div>
+      <h3>Included</h3><div class="small">${p.included.map((i) => `<div>${String(i.tokens).padStart(6, ' ')} · ${i.where} · ${esc(i.source)}</div>`).join('')}</div>
+      ${p.omitted.length ? `<h3>Left out</h3><div class="small">${p.omitted.map((o) => `<div>${esc(o.source)}: ${esc(o.why)}</div>`).join('')}</div>` : ''}
+      ${p.notes.length ? `<h3>Notes</h3><div class="small">${p.notes.map(esc).join('<br>')}</div>` : ''}
+      ${p.messages.map((m) => `<h3>${m.role}</h3><pre>${esc(m.content)}</pre>`).join('')}<h3>Reply</h3><pre>${esc(p.reply ?? '')}</pre>`
+  }))
+}
+
+// ---------------------------------------------------------------- budget
+async function renderBudget() {
+  const st = await refreshState()
+  const b = st.budget
+  const v = $('#v-budget')
+  v.innerHTML = `<div class="card" style="max-width:640px"><h2>One overall budget</h2>
+    <p>${b.limit ? `$${b.spent.toFixed(4)} of $${b.limit.toFixed(2)} spent, in ${b.calls} call(s).` : '<span class="warn">No budget is set, so nothing can be spent.</span>'} Every paid run draws from it: training, reading, tests. It warns at ${Math.round(b.warnAt * 100)}% and stops at the limit.</p>
+    <div class="row"><label>Budget ($) <input type="number" id="b-limit" value="${b.limit}" step="0.5" style="width:110px"></label><label>Warn at (share) <input type="number" id="b-warn" value="${b.warnAt}" step="0.05" style="width:90px"></label><button class="primary" id="b-save">Save</button></div>
+    <h3>Prices ($ per million tokens)</h3><div class="small muted">Set these from DeepSeek's price page. The defaults are stand-ins, set high so the budget errs toward stopping early.</div>
+    ${Object.entries(b.prices).map(([m, p]) => `<div class="small">${esc(m)}: input ${p.input} · cached ${p.cached} · output ${p.output}</div>`).join('')}
+    <div class="row"><input type="text" id="pr-model" placeholder="model, or default" style="width:160px"><input type="number" id="pr-in" placeholder="input" style="width:90px"><input type="number" id="pr-ca" placeholder="cached" style="width:90px"><input type="number" id="pr-out" placeholder="output" style="width:90px"><button id="pr-save">Set</button></div></div>`
+  $('#b-save').onclick = () => act(() => api('/api/budget', { limit: Number($('#b-limit').value), warnAt: Number($('#b-warn').value) }), 'Saved').then(renderBudget)
+  $('#pr-save').onclick = () => act(() => api('/api/budget', { prices: { model: $('#pr-model').value.trim() || 'default', input: $('#pr-in').value, cached: $('#pr-ca').value, output: $('#pr-out').value } }), 'Saved').then(renderBudget)
+}
+
+show(S.view)
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
-import type { Project } from './project.ts'
+import type { Story } from './story.ts'
 import type { Issue } from './anchors.ts'
-import { SCENE_ID } from './project.ts'
+import { SCENE_ID } from './story.ts'
 
 /**
  * G3 (revised): snapshots describe the present. Instead of guessing whether a
@@ -58,9 +58,9 @@ export interface SnapshotCheckOptions {
   currentScene?: string
 }
 
-export function checkSnapshot(project: Project, relPath: string, content: string, opts: SnapshotCheckOptions = {}): Issue[] {
-  const isCharacter = relPath.startsWith('records/characters/')
-  const isWorld = relPath.startsWith('records/world/')
+export function checkSnapshot(story: Story, relPath: string, content: string, opts: SnapshotCheckOptions = {}): Issue[] {
+  const isCharacter = relPath.startsWith('state/characters/')
+  const isWorld = relPath.startsWith('state/world/')
   if (!isCharacter && !isWorld) return []
   const issues: Issue[] = []
   const err = (message: string, line?: number) => issues.push({ severity: 'error', file: relPath, line, message })
@@ -76,10 +76,10 @@ export function checkSnapshot(project: Project, relPath: string, content: string
     if (opts.currentScene) err(`as of: must be updated to ${opts.currentScene}`)
   } else if (!asOfId) err('Missing `as of: chNN/sMM` (or `as of: start` for the initial state)')
   else {
-    if (!project.resolveScene(asOfId)) err(`as of: ${asOfId} does not resolve to a scene file`)
+    if (!story.resolveScene(asOfId)) err(`as of: ${asOfId} does not resolve to a scene file`)
     if (opts.currentScene && asOfId !== opts.currentScene) err(`as of: must be updated to ${opts.currentScene}`)
     const prevId = opts.previous ? parseSnapshot(opts.previous).fields.get('as of')?.match(SCENE_ID)?.[0] : undefined
-    if (prevId && project.position(prevId) > project.position(asOfId)) err(`as of: moved backward (${prevId} → ${asOfId})`)
+    if (prevId && story.position(prevId) > story.position(asOfId)) err(`as of: moved backward (${prevId} → ${asOfId})`)
   }
 
   if (isCharacter) {

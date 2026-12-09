@@ -1,5 +1,5 @@
-import type { Project } from './project.ts'
-import { slug } from './project.ts'
+import type { Story } from './story.ts'
+import { slug } from './story.ts'
 import { findBeat, type Beat } from './outline.ts'
 import { extractAnchors, normalizeForMatch, quoteWindow } from './anchors.ts'
 import { parseThreads } from './threads.ts'
@@ -33,12 +33,12 @@ export interface Dossier {
   droppedForBudget: number
 }
 
-function findRecord(project: Project, dir: string, name: string): string | undefined {
+function findRecord(story: Story, dir: string, name: string): string | undefined {
   const s = slug(name)
   const exact = `${dir}/${s}.md`
-  if (project.exists(exact)) return exact
+  if (story.exists(exact)) return exact
   // "@Teo" → teo-almeida.md
-  return project.list(dir).find((p) => p.slice(dir.length + 1).startsWith(s + '-'))
+  return story.list(dir).find((p) => p.slice(dir.length + 1).startsWith(s + '-'))
 }
 
 function wordRe(term: string): RegExp {
@@ -46,27 +46,27 @@ function wordRe(term: string): RegExp {
   return new RegExp(`(?<![\\p{L}\\p{N}])${esc}(?![\\p{L}\\p{N}])`, 'iu')
 }
 
-export function scout(project: Project, sceneId: string): Dossier {
-  const beat = findBeat(project, sceneId)
+export function scout(story: Story, sceneId: string): Dossier {
+  const beat = findBeat(story, sceneId)
   if (!beat) throw new Error(`No beat for ${sceneId} in outline/acts/*.md (expected "## chNN" then "### sMM" headings)`)
   const missing: string[] = []
-  const cfg = project.config.scout
+  const cfg = story.config.scout
 
   const characters: RecordFile[] = []
   for (const c of beat.tags.characters) {
-    const p = findRecord(project, 'records/characters', c)
-    if (p) characters.push({ path: p, text: project.read(p) })
-    else missing.push(`@${c} (no records/characters/${slug(c)}.md)`)
+    const p = findRecord(story, 'state/characters', c)
+    if (p) characters.push({ path: p, text: story.read(p) })
+    else missing.push(`@${c} (no state/characters/${slug(c)}.md)`)
   }
   const places: RecordFile[] = []
   for (const pl of beat.tags.places) {
-    const p = findRecord(project, 'records/world', pl)
-    if (p) places.push({ path: p, text: project.read(p) })
-    else missing.push(`~${pl} (no records/world/${slug(pl)}.md)`)
+    const p = findRecord(story, 'state/world', pl)
+    if (p) places.push({ path: p, text: story.read(p) })
+    else missing.push(`~${pl} (no state/world/${slug(pl)}.md)`)
   }
 
-  const open = parseThreads(project.readOr('records/threads.md')).threads
-  const archived = parseThreads(project.readOr('records/threads-archive.md')).threads
+  const open = parseThreads(story.readOr('state/threads.md')).threads
+  const archived = parseThreads(story.readOr('state/threads-archive.md')).threads
   const threads: Dossier['threads'] = []
   for (const id of beat.tags.threads) {
     const t = open.find((x) => x.id === id)
@@ -85,41 +85,41 @@ export function scout(project: Project, sceneId: string): Dossier {
     ...beat.tags.threads,
   ]
   const termRes = [...new Set(searchTerms)].map(wordRe)
-  const indexLines = project
-    .readOr('records/index.md')
+  const indexLines = story
+    .readOr('state/index.md')
     .split('\n')
     .filter((l) => l.startsWith('- ') && termRes.some((re) => re.test(normalizeForMatch(l))))
 
   // Source passages: (1) around quotes cited by matching index lines and threads,
   // (2) most recent mentions of %terms in prior scenes.
-  const prior = new Set(project.scenesBefore(sceneId))
+  const prior = new Set(story.scenesBefore(sceneId))
   const ranked: { p: Passage; rank: number }[] = []
   const seen = new Set<string>()
   const add = (anchor: string, quote: string | undefined, reason: string, rank: number) => {
-    const canonical = project.resolveScene(anchor)
+    const canonical = story.resolveScene(anchor)
     if (!canonical || !prior.has(canonical)) return
     const key = `${canonical}|${quote ?? ''}`
     if (seen.has(key)) return
     seen.add(key)
-    const src = project.sceneText(canonical)
+    const src = story.sceneText(canonical)
     const text = quote ? quoteWindow(src, quote, cfg.windowWords) : undefined
     if (quote && !text) return
     ranked.push({ p: { anchor: quote ? `${anchor} "${quote}"` : anchor, reason, text: text ?? '' }, rank })
   }
-  const pos = (id: string) => project.position(id)
+  const pos = (id: string) => story.position(id)
   for (const line of indexLines) {
     for (const a of extractAnchors(line)) if (a.quote) add(a.id, a.quote, `index: ${line.slice(2, 80)}`, 2000 + pos(a.id))
   }
   for (const t of threads) {
     for (const a of extractAnchors(t.text)) if (a.quote) add(a.id, a.quote, `thread ${t.id}`, 3000 + pos(a.id))
   }
-  const priorList = project.scenesBefore(sceneId)
+  const priorList = story.scenesBefore(sceneId)
   for (const term of beat.tags.terms) {
     const re = wordRe(term)
     let hits = 0
     for (let i = priorList.length - 1; i >= 0 && hits < cfg.maxHitsPerTerm; i--) {
       const id = priorList[i]
-      const src = normalizeForMatch(project.sceneText(id))
+      const src = normalizeForMatch(story.sceneText(id))
       const m = src.match(re)
       if (!m) continue
       hits++
@@ -136,7 +136,7 @@ export function scout(project: Project, sceneId: string): Dossier {
   let used = 0
   let dropped = 0
   for (const { p } of ranked) {
-    const t = project.tokens(p.text) + 20
+    const t = story.tokens(p.text) + 20
     if (used + t > cfg.maxDossierTokens) {
       dropped++
       continue

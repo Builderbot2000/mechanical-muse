@@ -12,6 +12,8 @@ export interface AgentOptions {
   maxTokens: number
   messages: { role: 'system' | 'user'; content: string }[]
   tools?: Tool[]
+  /** Stream the answer's visible text as it arrives. */
+  onText?: (piece: string) => void
 }
 
 export interface AgentResult {
@@ -32,7 +34,7 @@ export async function runAgent(client: DeepSeekClient, o: AgentOptions): Promise
   const tools = o.tools ?? []
   const specs = tools.map(({ name, description, parameters }) => ({ name, description, parameters }))
   for (;;) {
-    const reply = await client.chat({ model: o.model, effort: o.effort, maxTokens: o.maxTokens, messages, tools: specs })
+    const reply = await client.chat({ model: o.model, effort: o.effort, maxTokens: o.maxTokens, messages, tools: specs }, o.onText)
     addUsage(usage, reply.usage)
     const { message, finishReason } = reply
     if (finishReason === 'tool_calls' && message.tool_calls) {

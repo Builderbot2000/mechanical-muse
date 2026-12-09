@@ -1,4 +1,4 @@
-import type { Project } from './project.ts'
+import type { Story } from './story.ts'
 import { findBeat } from './outline.ts'
 
 /**
@@ -91,14 +91,14 @@ export function quoteWindow(source: string, quote: string, words: number): strin
 }
 
 /** Validate every anchor in `text`. Unresolved ids and missing quotes are errors. */
-export function validateAnchors(project: Project, text: string, file?: string): Issue[] {
+export function validateAnchors(story: Story, text: string, file?: string): Issue[] {
   const issues: Issue[] = []
   for (const a of extractAnchors(text)) {
-    const canonical = project.resolveScene(a.id)
+    const canonical = story.resolveScene(a.id)
     if (!canonical) {
       // A forward reference (a planned scene in order.md, not yet written) is fine
       // as a bare id, e.g. "sets up ch03/s02". Quoting an unwritten scene is not.
-      const planned = project.order().includes(a.id) || findBeat(project, a.id) !== undefined
+      const planned = story.order().includes(a.id) || findBeat(story, a.id) !== undefined
       if (planned && a.quote === undefined) continue
       issues.push({
         severity: 'error',
@@ -111,7 +111,7 @@ export function validateAnchors(project: Project, text: string, file?: string): 
       continue
     }
     if (a.quote === undefined) continue
-    const res = findQuote(project.sceneText(canonical), a.quote)
+    const res = findQuote(story.sceneText(canonical), a.quote)
     if (res.match === 'missing') {
       issues.push({
         severity: 'error',

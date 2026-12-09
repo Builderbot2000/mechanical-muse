@@ -5,8 +5,8 @@ import { fixture } from './helpers.ts'
 
 test('scout gathers tagged records and only prior-scene passages', () => {
   const d = scout(fixture(), 'ch03/s01')
-  assert.deepEqual(d.characters.map((c) => c.path), ['records/characters/teo.md', 'records/characters/mara-velez.md'])
-  assert.deepEqual(d.places.map((c) => c.path), ['records/world/salt-house.md'])
+  assert.deepEqual(d.characters.map((c) => c.path), ['state/characters/teo.md', 'state/characters/mara-velez.md'])
+  assert.deepEqual(d.places.map((c) => c.path), ['state/world/salt-house.md'])
   assert.deepEqual(d.threads.map((t) => t.id), ['T-001'])
   assert.ok(d.indexLines.some((l) => l.includes('[promise]')))
   assert.ok(d.passages.length > 0)

@@ -33,7 +33,7 @@ test('quote matching ignores typography and trailing punctuation', () => {
 test('fixture records validate, including an alias anchor', () => {
   const p = fixture()
   assert.equal(p.resolveScene('ch02/s09'), 'ch02/s02')
-  assert.deepEqual(validateAnchors(p, p.read('records/index.md')), [])
+  assert.deepEqual(validateAnchors(p, p.read('state/index.md')), [])
   assert.deepEqual(validateAnchors(p, p.read('work/brief.md')), [])
 })
 
@@ -57,7 +57,7 @@ test('lint is clean on the fixture and catches a stale quote after a prose edit'
   p.write('manuscript/ch01/s02.md', scene)
   const errors = lintProject(p).filter((i) => i.severity === 'error')
   assert.equal(errors.length, 1)
-  assert.equal(errors[0].file, 'records/index.md')
+  assert.equal(errors[0].file, 'state/index.md')
   assert.match(errors[0].message, /switched the knife/)
 })
 

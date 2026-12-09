@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Mechanical Muse core: project files, records, validators, search and style measurement. No network.",
+  "description": "Mechanical Muse core: a work's story files, state, validators, search and quote checks. No network.",
   "exports": {
     ".": "./src/index.ts"
   },

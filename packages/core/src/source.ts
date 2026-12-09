@@ -1,4 +1,3 @@
-import { tokenizeWords } from './stylometry.ts'
 
 /**
  * Turn a plain-text book (hard-wrapped, a blank line after every line, as PDF
@@ -91,4 +90,37 @@ export function longestSharedRun(text: string, source: string): { words: number;
     last = now
   })
   return { words: best, run: a.slice(end - best, end).join(' ') }
+}
+
+export function tokenizeWords(text: string): string[] {
+  return text.toLowerCase().replace(/[’]/g, "'").match(/[\p{L}\p{N}]+(?:'[\p{L}]+)*/gu) ?? []
+}
+
+export function splitParagraphs(text: string): string[] {
+  return text
+    .replace(/\r\n/g, '\n')
+    .split(/\n\s*\n/)
+    .map((p) => p.replace(/^#.*$/gm, '').trim())
+    .filter(Boolean)
+}
+
+/** Split text into passages of roughly `target` words on paragraph boundaries. */
+export function splitPassages(text: string, target = 500): string[] {
+  const out: string[] = []
+  let buf: string[] = []
+  let words = 0
+  for (const p of splitParagraphs(text)) {
+    buf.push(p)
+    words += tokenizeWords(p).length
+    if (words >= target) {
+      out.push(buf.join('\n\n'))
+      buf = []
+      words = 0
+    }
+  }
+  if (buf.length) {
+    if (out.length && words < target / 3) out[out.length - 1] += '\n\n' + buf.join('\n\n')
+    else out.push(buf.join('\n\n'))
+  }
+  return out
 }

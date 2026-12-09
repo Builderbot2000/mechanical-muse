@@ -1,6 +1,6 @@
-import type { Project } from './project.ts'
+import type { Story } from './story.ts'
 import type { Issue } from './anchors.ts'
-import { SCENE_ID, SCENE_ID_G } from './project.ts'
+import { SCENE_ID, SCENE_ID_G } from './story.ts'
 
 export const THREAD_STATES = ['planted', 'building', 'paid', 'dropped'] as const
 export type ThreadState = (typeof THREAD_STATES)[number]
@@ -34,7 +34,7 @@ export function parseThreads(text: string): ParsedThreads {
   return { preamble, threads }
 }
 
-export function checkThreads(text: string, file = 'records/threads.md'): Issue[] {
+export function checkThreads(text: string, file = 'state/threads.md'): Issue[] {
   const issues: Issue[] = []
   const seen = new Set<string>()
   for (const t of parseThreads(text).threads) {
@@ -47,7 +47,7 @@ export function checkThreads(text: string, file = 'records/threads.md'): Issue[]
     if (!t.fields.get('planted')?.match(SCENE_ID)) {
       issues.push({ severity: 'error', file, message: `${t.id}: needs "planted: chNN/sMM \"quote\""` })
     }
-    if ((state === 'paid' || state === 'dropped') && file === 'records/threads.md') {
+    if ((state === 'paid' || state === 'dropped') && file === 'state/threads.md') {
       issues.push({ severity: 'warn', file, message: `${t.id} is ${state}: run \`muse archive\` to move it to threads-archive.md` })
     }
   }
@@ -55,8 +55,8 @@ export function checkThreads(text: string, file = 'records/threads.md'): Issue[]
 }
 
 /** G7: move paid/dropped threads from threads.md to threads-archive.md. */
-export function archiveThreads(project: Project): { moved: string[] } {
-  const parsed = parseThreads(project.readOr('records/threads.md'))
+export function archiveThreads(story: Story): { moved: string[] } {
+  const parsed = parseThreads(story.readOr('state/threads.md'))
   const keep: Thread[] = []
   const move: Thread[] = []
   for (const t of parsed.threads) {
@@ -64,9 +64,9 @@ export function archiveThreads(project: Project): { moved: string[] } {
     ;(s === 'paid' || s === 'dropped' ? move : keep).push(t)
   }
   if (move.length === 0) return { moved: [] }
-  const archive = project.readOr('records/threads-archive.md', '# Threads archive (paid or dropped; search only)\n\n')
-  project.write('records/threads.md', parsed.preamble + keep.map((t) => t.raw).join('\n'))
-  project.write('records/threads-archive.md', archive.trimEnd() + '\n\n' + move.map((t) => t.raw).join('\n'))
+  const archive = story.readOr('state/threads-archive.md', '# Threads archive (paid or dropped; search only)\n\n')
+  story.write('state/threads.md', parsed.preamble + keep.map((t) => t.raw).join('\n'))
+  story.write('state/threads-archive.md', archive.trimEnd() + '\n\n' + move.map((t) => t.raw).join('\n'))
   return { moved: move.map((t) => t.id) }
 }
 
@@ -77,11 +77,11 @@ export function archiveThreads(project: Project): { moved: string[] } {
  * Entries anchored before the window (last N scenes in reading order) move to
  * timeline-archive.md, so timeline.md stays under its cap as the book grows.
  */
-export function archiveTimeline(project: Project): { moved: number } {
-  const text = project.readOr('records/timeline.md')
+export function archiveTimeline(story: Story): { moved: number } {
+  const text = story.readOr('state/timeline.md')
   if (!text) return { moved: 0 }
-  const order = project.order().filter((s) => project.resolveScene(s))
-  const cutoff = order.length - project.config.timeline.windowScenes
+  const order = story.order().filter((s) => story.resolveScene(s))
+  const cutoff = order.length - story.config.timeline.windowScenes
   if (cutoff <= 0) return { moved: 0 }
   const keep: string[] = []
   const move: string[] = []
@@ -91,12 +91,12 @@ export function archiveTimeline(project: Project): { moved: number } {
       keep.push(line)
       continue
     }
-    const newest = Math.max(...ids.map((id) => project.position(id)))
+    const newest = Math.max(...ids.map((id) => story.position(id)))
     ;(newest >= 0 && newest < cutoff ? move : keep).push(line)
   }
   if (move.length === 0) return { moved: 0 }
-  const archive = project.readOr('records/timeline-archive.md', '# Timeline archive (search only)\n\n')
-  project.write('records/timeline.md', keep.join('\n'))
-  project.write('records/timeline-archive.md', archive.trimEnd() + '\n' + move.join('\n') + '\n')
+  const archive = story.readOr('state/timeline-archive.md', '# Timeline archive (search only)\n\n')
+  story.write('state/timeline.md', keep.join('\n'))
+  story.write('state/timeline-archive.md', archive.trimEnd() + '\n' + move.join('\n') + '\n')
   return { moved: move.length }
 }

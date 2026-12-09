@@ -1,16 +1,23 @@
 # Mechanical Muse
 
-A standalone engine for writing long fiction with language models: like SillyTavern, but built for novels. Every model call sees exactly what it needs, and the story lives in plain files.
+A standalone engine for writing long fiction with language models: like SillyTavern, but built around a manuscript instead of a chat. You shape a style once (training), reuse it across works, then read and grow a story in a web-novel reader (inference).
 
 | Read | For |
 |---|---|
-| [SPEC.md](SPEC.md) | What we are building and how it works |
-| [GOAL.md](GOAL.md) | The experiment it is tested with |
-| [requirements.xlsx](requirements.xlsx) | Requirements, test results, known issues, open questions |
+| [SPEC.md](SPEC.md) | What it is and why it is built this way (v1.0) |
+| [GOAL.md](GOAL.md) | The test it must pass |
+| [requirements.xlsx](requirements.xlsx) | Past test results (they describe v0.2) |
 
 ## Status
 
-**The design changed on 2026-12-08 ([SPEC.md](SPEC.md) v1.0) and is not built yet.** The code, and everything below, still follow [v0.2](docs/SPEC-v0.2.md).
+The engine follows SPEC v1.0. Everything below works against a fake DeepSeek API, which is what the tests use. None of it has yet run on the real API. Every paid run needs the user's approval first.
+
+| Stage (SPEC §11) | State |
+|---|---|
+| 1. Steered training | Built: profiles, training page, packet viewer, every draft kept, four-way test |
+| 2. Automatic training | Built: evaluator alone, term check and glossary, held-back check, pruning |
+| 3. Reader | Built: Continue, Retry, Keep, Revise, Edit, story state, forks, write a chapter. Not built: read ahead, drift check |
+| 4. Library | Mostly built: profiles, references and works can be created, edited, copied and archived from the page |
 
 ## Quick start
 
@@ -18,83 +25,79 @@ Needs Node 22.18 or later.
 
 ```sh
 npm install
-npm test                    # free: uses a fake DeepSeek API
+npm test                       # free: fake DeepSeek API
 npm run typecheck
-npm run muse -- new my-book
-npm run muse -- --project my-book lint
+npm run muse -- serve          # the app at http://127.0.0.1:4321; add --spend to allow paid actions
+npm run muse -- help           # every command
 ```
 
-See exactly what an agent would get, free, on the bundled test novel:
+Paid commands need `--spend` and draw from one overall budget, which starts at $0. Set it with `muse budget <dollars>` or on the Budget page. Set real prices too (`muse budget prices <model> <input> <cached> <output>`): the defaults are stand-ins, set high on purpose.
+
+## A first session
 
 ```sh
-R=packages/core/test/fixtures/salt-house
-npm run muse -- --root $R preview writer ch03/s01 --full
+M="npm run muse --"
+$M reference add bunny test_texts/book.txt --exclude=1   # chapter 1 is the benchmark: never used in training
+$M profile new light-novel
+$M profile new bunny-style --parents=light-novel --reference=bunny
+$M train prompts bunny-style --spend                     # the scene-setter writes practice and held-back prompts
+$M serve --spend                                         # then train on the Training page
 ```
 
-## Commands
-
-Run `npm run muse` for the full list. Choose a project with `--project <name>`, or any folder with `--root <dir>`.
-
-| Command | Does |
-|---|---|
-| `new <name>`, `projects`, `presets` | Create or list projects, list presets |
-| `preview <agent> <scene>` | The exact packet, what was left out and why; `--full` for the text |
-| `passages <book.txt>` | Add a book's passages to learn the voice from; `--skip=1` leaves chapter 1 out |
-| `practice --spend` | **Paid:** learn the voice. DeepSeek writes `voice/style-guide.md` |
-| `run <scene> --spend` | **Paid:** write a scene with DeepSeek. Reads `DEEPSEEK_API_KEY` from `.env` |
-| `experiment <input.yml> <run> --spend` | **Paid:** one unattended run of GOAL.md, in `runs/`. `--stop-after=calibrate` only tests the judge. Run it again to resume |
-| `lint` | Re-validates every anchor, quote, size cap and record. Run after editing prose |
-| `scout <scene>` | What search finds for the planner |
-| `voice measure`, `voice report <file>` | Style measurements, for scoring only |
-
-Every paid run needs the user's approval first.
+On the Training page: start a round, highlight text in the drafts, and comment. The evaluator turns your comments into one to three edits. You approve them, the writer redoes the scenes, and you pick the better version of each without knowing which is new. The edits stay only if you prefer the new versions.
 
 ## Where things go
 
 ```
-workspace/                  yours; not in git
-  library/general/          cards used in every project
-  library/genre/<genre>/    cards for one genre
-  library/voice/<author>/   cards for one author; real passages in passages/<kind>/
-  presets/<preset>.yml      levers, and each agent's recipe
-  projects/<project>/
-    project.yml             preset, genre, voice, lever overrides
-    story/  voice/          this book's own cards
-    outline/  manuscript/  records/  work/  log/
+workspace/                         yours; not in git
+  budget.json                      the one overall budget
+  profiles/<name>/
+    profile.yml                    parents, reference, settings, items (only what differs from the parents)
+    history.jsonl                  every edit, for undo
+    training/                      prompts, rounds and every draft, held-back runs, glossary, four-way runs, packets/
+  references/<name>/               meta.yml, chapters/NN.md
+  works/<name>/
+    profile/                       the work's own profile (ref: works/<name>)
+    outline/ manuscript/ state/    the story
+    takes/<scene>/                 every take, and the scene's brief
+    history/<scene>/state/         the state as it stood after each scene
+    log/                           packets/, flags.json, hand-edits.json
+  archive/
 ```
 
-A card is a short Markdown file. Labels at the top are optional:
+A profile file:
 
-```
----
-roles: [writer]       # empty: all
-when: [dialogue]      # kinds of task; empty: always
-priority: 1           # lowest is left out first
-required: true        # or refuse the order
-replaces: general/x   # overrides a card in a broader tier
----
-The guidance.
+```yaml
+parents: [light-novel, slow-burn]    # later parents override earlier ones
+reference: bunny
+settings:
+  referenceForWriter: none           # none | excerpts | passages
+  placeholders: { char: Mai }
+items:
+  dialogue-rhythm:
+    text: Let {{char}} answer a question with a question.
+    near-task: true                  # sits next to the task
+    priority: 2                      # higher comes first, and is left out last
+  old-rule: { off: true }            # switch off an inherited item
 ```
 
 ## Code
 
 ```
-packages/core/src/      project files, records, search, validators, style measurement; no network
+packages/core/src/       a work's story files and state, quote checks, search, copy checks; no network
 packages/engine/src/
-  client.ts limits.ts   DeepSeek calls, and hard limits on a run
-  agent.ts tools.ts     one agent, and the tools agents may use
-  cards.ts sources.ts   what can go into a packet
-  packet.ts             work order → exact packet, or a refusal
-  order.ts              run one work order, and log it
-  pipeline.ts           the scene loop
-  evaluator.ts          notes to the writer; which version is closer
-  practice.ts           learning the voice on real passages
-  judge.ts score.ts     blind scoring
-  setup.ts              a book and a premise → outline and records
-  experiment.ts         one unattended run, from premise to score
-  workspace.ts cli.ts   projects and presets; the muse command
-prompts/                each agent's job
-cards/                  fixed cards, for any book
-templates/novel/        new-project skeleton
-examples/               demo novel
+  settings.ts            every setting and its default; agents
+  profiles.ts            items, inheritance (C3), edits, placeholders, the fixed item
+  library.ts             workspace: profiles with history, references, works, the copy check
+  packet.ts              recipes: what each agent may see; exact packets, or a refusal
+  run.ts                 run an order, log the packet and reply, retry unusable answers
+  client.ts agent.ts     DeepSeek calls (streaming too), the tool loop
+  limits.ts budget.ts    per-run hard limits; the one overall budget
+  training.ts            rounds (steered, automatic, prune), term check, held-back check
+  fourway.ts             the four-way test
+  inference.ts tools.ts  the reader: Continue, Keep, Revise, state, forks, chapters; story setup
+  server.ts ui/          the app, on this computer only
+  app.ts cli.ts          hosts for paid runs; the muse command
+prompts/                 each agent's job, for any book; templates/
+templates/work/          a new work's story skeleton
 ```

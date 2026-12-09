@@ -1,4 +1,4 @@
-import type { Project } from './project.ts'
+import type { Story } from './story.ts'
 
 /**
  * Act files carry scene beats with entity tags:
@@ -75,9 +75,9 @@ function parseActFile(text: string): RawBeat[] {
   return beats
 }
 
-export function findBeat(project: Project, sceneId: string, lookahead = 2): Beat | undefined {
-  for (const actFile of project.list('outline/acts')) {
-    const beats = parseActFile(project.read(actFile))
+export function findBeat(story: Story, sceneId: string, lookahead = 2): Beat | undefined {
+  for (const actFile of story.list('outline/acts')) {
+    const beats = parseActFile(story.read(actFile))
     const i = beats.findIndex((b) => b.sceneId === sceneId)
     if (i === -1) continue
     const b = beats[i]
