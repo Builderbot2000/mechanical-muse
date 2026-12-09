@@ -55,7 +55,7 @@ For any book: never sexualize a character who is a minor.
 |---|---|---|
 | 1. Plumbing | One paid demo scene, on the old prototype | Passed 2026-12-08 |
 | 2. Judge tests | Can Flash judge? Two paid tests | Failed the second, 2026-12-08; the user judges instead |
-| 3. Development | Steered training and the four-way test | Built 2026-12-08 on a fake API; next: train a style by hand and read the four-way test |
+| 3. Development | Steered training and the four-way test | Built 2026-12-08 on a fake API; paid runs planned in [docs/PLAN-stage-1.md](docs/PLAN-stage-1.md), not yet approved |
 | 4. Pilot | One unattended run | Automatic training and "write a chapter" are built; the unattended runner (old `experiment` command) was removed and needs rebuilding |
 | 5. Test | Three or more unattended runs | Waits for the pilot |
 
