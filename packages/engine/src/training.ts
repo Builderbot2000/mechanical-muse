@@ -602,6 +602,7 @@ export class Trainer {
     if (r.state !== 'compare') throw new Error(`Round ${n} is not ready to compare`)
     const ctx = this.context()
     for (const id of r.scenes) {
+      if (r.votes[id]) continue // decided before a stop
       const before = this.draft(n, id, 'before')
       const after = this.draft(n, id, 'after')
       const vote = async (aIs: 'before' | 'after') =>
@@ -714,16 +715,31 @@ export class Trainer {
 
   // ---- automatic --------------------------------------------------------------------
 
-  /** One unattended round: drafts, faults and edits, term checks, redrafts, comparison. */
+  /**
+   * One unattended round: drafts, faults and edits, term checks, redrafts, comparison.
+   * A round left open by a limit or a stop is picked up where it was, not started again.
+   */
   async automaticRound(): Promise<Round> {
-    let r = await this.startRound('automatic')
-    r = await this.propose(r.n)
+    const open = this.rounds().find((x) => x.state !== 'done')
+    if (open && (open.mode !== 'automatic' || open.kind !== 'edit')) throw new Error(`Round ${open.n} is not finished`)
+    let r = open ?? (await this.startRound('automatic'))
+    if (r.state === 'review') {
+      for (const id of r.scenes) if (!this.draft(r.n, id, 'before')) this.#saveDraft(r, id, 'before', await this.draftScene(this.context(), this.prompt(id), `round ${r.n} · ${id} · before`, r.n))
+      r = await this.propose(r.n)
+    }
+    if (r.state === 'question') throw new Error(`Round ${r.n} is waiting for an answer`)
+    if (r.state === 'compare') return this.compare(r.n)
     const ctx = this.context()
     if (ctx.settings.training.checkTerms) {
       const kept: Edit[] = []
       for (const e of r.proposals) {
         if (e.op !== 'set' || this.stopRequested) {
           kept.push(e)
+          continue
+        }
+        const done = r.terms.find((x) => x.name === e.name)
+        if (done) {
+          if (done.matched) kept.push({ ...e, item: { ...e.item, text: done.reworded ?? e.item.text } })
           continue
         }
         const t = await this.checkTerm(r.n, e)

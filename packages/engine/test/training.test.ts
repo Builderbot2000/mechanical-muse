@@ -93,6 +93,24 @@ test('automatic training: term check with the blind describer, comparison in bot
   assert.ok(lib.resolve('style').items.some((i) => i.name === 'dialogue-tags'))
 })
 
+test('automatic training picks up a round that a call limit stopped, without redoing finished steps', async (t) => {
+  const { tr, fake, lib, host } = await trainer(t)
+  await tr.makePrompts()
+  const full = structuredClone(lib.loadProfile('style').settings)
+  lib.updateProfile('style', { settings: { ...full, limits: { maxCalls: 6, minutes: 45 } } }, 'small limit')
+  await assert.rejects(new Trainer(lib, 'style', host('style')).train(1), /model calls/)
+  const stopped = tr.rounds()[0]
+  assert.notEqual(stopped.state, 'done')
+  const before = Object.fromEntries(stopped.scenes.map((id) => [id, tr.draft(1, id, 'before')]))
+  lib.updateProfile('style', { settings: full }, 'limit back')
+  await new Trainer(lib, 'style', host('style')).train(1)
+  const [r] = tr.rounds()
+  assert.equal(tr.rounds().length, 1)
+  assert.deepEqual([r.result, r.terms.length], ['kept', 1])
+  // The drafts made before the stop were kept, not written again.
+  for (const id of r.scenes) assert.equal(tr.draft(1, id, 'before'), before[id])
+})
+
 test('earning a place: an item that makes no difference is deleted; one that helps stays', async (t) => {
   const { tr, lib } = await trainer(t)
   tr.addPrompt('Two neighbors share one ladder.')
