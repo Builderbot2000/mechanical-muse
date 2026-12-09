@@ -84,6 +84,10 @@ test('automatic training: term check with the blind describer, comparison in bot
   assert.ok(tr.session().heldBack[0].passed)
   assert.equal(why, '2 round(s) done')
   assert.equal(tr.glossary()[0].worked, true)
+  // Judges' answer formats offer every choice, so the example does not hand them a verdict.
+  assert.ok(fake.of('comparer').every((q) => text(q).includes('"closer": "A" or "B"')))
+  assert.ok(fake.of('checker').every((q) => text(q).includes('"mannerisms": true or false, "borrowed": true or false')))
+  assert.ok(fake.of('evaluator').filter((q) => text(q).includes('"matches"')).every((q) => text(q).includes('"matches": true or false')))
   // The describer never learns the rule.
   assert.ok(fake.of('describer').every((q) => !text(q).includes('Let most lines of dialogue stand')))
   // After a held-back run the evaluator learns only whether it passed.

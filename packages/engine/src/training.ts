@@ -521,7 +521,7 @@ export class Trainer {
         {
           agent: 'evaluator',
           label: `round ${n} · term ${current.name} · verdict`,
-          task: `Set ${ruleIsA ? 'A' : 'B'} was written with the rule below; the other set without it. Did the rule make the writer do what you meant? If not, reword it so the writer will take it as meant.\nReturn only JSON: {"matches": true, "reworded": null}`,
+          task: `Set ${ruleIsA ? 'A' : 'B'} was written with the rule below; the other set without it. Did the rule make the writer do what you meant? If not, reword it so the writer will take it as meant.\nReturn only JSON: {"why": "what the sets show", "matches": true or false, "reworded": null or "the rule in new words"}`,
           settings: without.settings,
           inputs: [
             { name: 'glossary', source: 'glossary', text: this.#glossaryText() },
@@ -611,7 +611,7 @@ export class Trainer {
           {
             agent: 'comparer',
             label: `round ${n} · ${id} · ${aIs === 'before' ? 'first' : 'second'} order`,
-            task: 'Which version is closer to how the author writes? Return only JSON: {"closer": "A"}',
+            task: 'Which version is closer to how the author writes? Return only JSON: {"why": "one or two sentences", "closer": "A" or "B"}',
             settings: ctx.settings,
             inputs: [...this.#readerInputs(ctx, n), { name: 'version-a', source: 'version A', text: aIs === 'before' ? before : after }, { name: 'version-b', source: 'version B', text: aIs === 'before' ? after : before }],
           },
@@ -685,7 +685,7 @@ export class Trainer {
         {
           agent: 'checker',
           label: `held-back ${k} · ${p.id}`,
-          task: 'Does the draft show the author\'s mannerisms? Does it borrow the reference\'s plot, situations or imagery? Return only JSON: {"mannerisms": true, "borrowed": false, "why": "..."}',
+          task: 'Does the draft show the author\'s mannerisms? Does it borrow the reference\'s plot, situations or imagery? Return only JSON: {"why": "...", "mannerisms": true or false, "borrowed": true or false}',
           settings: ctx.settings,
           inputs: [...this.#readerInputs(ctx, k), { name: 'scene', source: `scene prompt ${p.id}`, text: p.text }, { name: 'draft', source: `draft ${p.id}`, text: draft }],
         },

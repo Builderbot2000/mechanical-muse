@@ -320,7 +320,7 @@ export class Reader {
       {
         agent: 'continuity',
         label: `${scene} · continuity`,
-        task: `Check ${scene} for contradictions with the story so far. Return only JSON: {"issues": [{"anchor": "...", "contradicts": "...", "severity": "fatal", "fix": "..."}]}`,
+        task: `Check ${scene} for contradictions with the story so far. Return only JSON: {"issues": [{"anchor": "...", "contradicts": "...", "severity": "fatal" or "minor", "fix": "..."}]}`,
         settings: ctx.settings,
         inputs: [...relevant.map((i) => ({ ...i, name: 'state' })), ...(s.exists('state/timeline.md') ? [{ name: 'state', source: 'state/timeline.md', text: s.read('state/timeline.md') }] : []), ...quoted, { name: 'brief', source: `brief ${scene}`, text: brief }, { name: 'draft', source: `manuscript/${scene}.md`, text }],
       },
@@ -511,7 +511,7 @@ export class Reader {
       {
         agent: 'evaluator',
         label: `${scene} · notes ${round + 1}`,
-        task: 'Would you believe the author wrote this draft? If not, write notes for the writer: what to change, most important first. Do not write the prose. Return only JSON: {"accept": false, "notes": "..."}',
+        task: 'Would you believe the author wrote this draft? If not, write notes for the writer: what to change, most important first. Do not write the prose. Return only JSON: {"accept": true or false, "notes": null or "what to change"}',
         settings: ctx.settings,
         inputs: [...this.#readerInputs(ctx, round), { name: 'context-set', source: `context set of ${this.ref}`, text: items || '(no rules)' }, { name: 'drafts', source: `draft ${scene}`, text: draft }],
       },
@@ -555,7 +555,7 @@ export class Reader {
         {
           agent: 'comparer',
           label: `${scene} · compare ${round + 1}${newIs}`,
-          task: 'Which version is closer to how the author writes? Return only JSON: {"closer": "A"}',
+          task: 'Which version is closer to how the author writes? Return only JSON: {"why": "one or two sentences", "closer": "A" or "B"}',
           settings: ctx.settings,
           inputs: [...this.#readerInputs(ctx, round), { name: 'version-a', source: 'version A', text: newIs === 'A' ? newer : older }, { name: 'version-b', source: 'version B', text: newIs === 'A' ? older : newer }],
         },
