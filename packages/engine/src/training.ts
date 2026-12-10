@@ -600,37 +600,67 @@ export class Trainer {
   async compare(n: number): Promise<Round> {
     const r = this.round(n)
     if (r.state !== 'compare') throw new Error(`Round ${n} is not ready to compare`)
-    const ctx = this.context()
     for (const id of r.scenes) {
       if (r.votes[id]) continue // decided before a stop
-      const before = this.draft(n, id, 'before')
-      const after = this.draft(n, id, 'after')
-      const vote = async (aIs: 'before' | 'after') =>
-        ask(
-          this.host,
-          {
-            agent: 'comparer',
-            label: `round ${n} · ${id} · ${aIs === 'before' ? 'first' : 'second'} order`,
-            task: 'Which version is closer to how the author writes? Return only JSON: {"why": "one or two sentences", "closer": "A" or "B"}',
-            settings: ctx.settings,
-            inputs: [...this.#readerInputs(ctx, n), { name: 'version-a', source: 'version A', text: aIs === 'before' ? before : after }, { name: 'version-b', source: 'version B', text: aIs === 'before' ? after : before }],
-          },
-          { logDir: this.logDir },
-          (res) => {
-            const c = (extractJson(res.text) as { closer?: unknown } | undefined)?.closer
-            if (c !== 'A' && c !== 'B') throw new AnswerError('the answer must be the JSON object with "closer" set to "A" or "B"')
-            return c
-          },
-        )
-      const first = await vote('before')
-      const second = await vote('after')
-      const pickFirst = first === 'A' ? 'before' : 'after'
-      const pickSecond = second === 'A' ? 'after' : 'before'
-      r.votes[id] = { first, second, winner: pickFirst === pickSecond ? pickFirst : 'split' }
+      r.votes[id] = await this.#judgePair(n, id, `round ${n} · ${id}`)
       this.#saveRound(r)
     }
     const wins = (w: 'before' | 'after') => r.scenes.filter((id) => r.votes[id].winner === w).length
     return this.#decide(r, wins('after'), wins('before'))
+  }
+
+  /**
+   * Judge a finished round again with the comparer as it is set now, to see how far
+   * its verdicts can be trusted: whether it agrees with itself across the two orders
+   * and with the round's own votes. The round is not changed; the votes are kept beside it.
+   */
+  async recompare(n: number): Promise<{ model: string; votes: Round['votes']; consistent: number; agreesWithRound: number; firstA: number; secondA: number }> {
+    const r = this.round(n)
+    if (r.state !== 'done' || !r.scenes.every((id) => this.draft(n, id, 'after'))) throw new Error(`Round ${n} has no finished pairs to judge again`)
+    const model = this.context().settings.agents.comparer.model
+    const votes: Round['votes'] = {}
+    for (const id of r.scenes) votes[id] = await this.#judgePair(n, id, `recompare ${n} · ${id}`)
+    const list = Object.entries(votes)
+    const out = {
+      model,
+      votes,
+      consistent: list.filter(([, v]) => v.winner !== 'split').length,
+      agreesWithRound: list.filter(([id, v]) => r.votes[id] && v.winner === r.votes[id].winner).length,
+      firstA: list.filter(([, v]) => v.first === 'A').length,
+      secondA: list.filter(([, v]) => v.second === 'A').length,
+    }
+    const prior = this.#read<unknown[]>(`rounds/${pad(n)}/recompare.json`, [])
+    this.#put(`rounds/${pad(n)}/recompare.json`, [...prior, { ...out, at: new Date().toISOString() }])
+    return out
+  }
+
+  /** One before/after pair, judged in both orders. */
+  async #judgePair(n: number, id: string, label: string): Promise<Round['votes'][string]> {
+    const ctx = this.context()
+    const before = this.draft(n, id, 'before')
+    const after = this.draft(n, id, 'after')
+    const vote = (aIs: 'before' | 'after') =>
+      ask(
+        this.host,
+        {
+          agent: 'comparer',
+          label: `${label} · ${aIs === 'before' ? 'first' : 'second'} order`,
+          task: 'Which version is closer to how the author writes? Return only JSON: {"why": "one or two sentences", "closer": "A" or "B"}',
+          settings: ctx.settings,
+          inputs: [...this.#readerInputs(ctx, n), { name: 'version-a', source: 'version A', text: aIs === 'before' ? before : after }, { name: 'version-b', source: 'version B', text: aIs === 'before' ? after : before }],
+        },
+        { logDir: this.logDir },
+        (res) => {
+          const c = (extractJson(res.text) as { closer?: unknown } | undefined)?.closer
+          if (c !== 'A' && c !== 'B') throw new AnswerError('the answer must be the JSON object with "closer" set to "A" or "B"')
+          return c
+        },
+      )
+    const first = await vote('before')
+    const second = await vote('after')
+    const pickFirst = first === 'A' ? 'before' : 'after'
+    const pickSecond = second === 'A' ? 'after' : 'before'
+    return { first, second, winner: pickFirst === pickSecond ? pickFirst : 'split' }
   }
 
   /**
