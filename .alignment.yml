@@ -1,0 +1,37 @@
+# Project Alignment Standard manifest — see the project-alignment skill
+standard: "1.0"
+profile: service
+traits: [persistent-data, entity-lifecycle]
+
+tracker:
+  service: jira
+  adapter: jira
+  project: MUSE
+
+diagrams:
+  path: docs/diagrams
+  flows: [steered-training, reader-continue, automatic-training]
+
+# Every external dependency. Required: id, kind, purpose. All other fields are free-form.
+services:
+  - id: jira
+    kind: tracker
+    provider: Atlassian
+    purpose: Specs and implementation history
+    links: { console: TBD }          # Atlassian site not chosen yet
+  - id: github
+    kind: source-control
+    provider: GitHub
+    purpose: Repository
+    links: { console: "https://github.com/Builderbot2000/mechanical-muse" }
+  - id: deepseek
+    kind: ai
+    provider: DeepSeek
+    purpose: "Model API for every agent: scene-setter, writer, evaluator"
+    secret_ref: ".env"
+    billing: "Paid runs need --spend and draw from workspace/budget.json"
+    notes: "Tests use a fake DeepSeek API; not yet run against the real one"
+
+exempt:
+  - item: diagram.deployment
+    reason: "Runs only on this computer (127.0.0.1); no deployment target"

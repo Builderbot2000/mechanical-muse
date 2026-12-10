@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
+<metadata id="alignment">{"id": "context", "status": "tbd", "drawn_at": null, "covers": [], "depicts": []}</metadata>
+<rect width="1200" height="400" fill="#FAFAF7"/>
+<text x="40" y="62" font-size="22" font-weight="600" fill="#1F2328">context</text>
+<rect x="40" y="100" width="1120" height="260" rx="14" fill="none" stroke="#D0D7DE" stroke-dasharray="4 4"/>
+<text x="600" y="236" font-size="15" fill="#6E7781" text-anchor="middle">TBD — not drawn yet</text>
+</svg>

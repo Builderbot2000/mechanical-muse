@@ -8,6 +8,11 @@ A standalone engine for writing long fiction with language models: like SillyTav
 | [GOAL.md](GOAL.md) | The test it must pass |
 | [requirements.xlsx](requirements.xlsx) | Past test results (they describe v0.2) |
 
+## Project alignment
+
+- Specs and implementation history: Jira project **MUSE** (link TBD: Atlassian site not set up yet)
+- Diagrams: [docs/diagrams](docs/diagrams)
+
 ## Status
 
 The engine follows SPEC v1.0. Everything below works against a fake DeepSeek API, which is what the tests use. None of it has yet run on the real API. Every paid run needs the user's approval first.
