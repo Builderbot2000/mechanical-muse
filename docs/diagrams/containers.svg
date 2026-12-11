@@ -1,7 +1,94 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
-<metadata id="alignment">{"id": "containers", "status": "tbd", "drawn_at": null, "covers": [], "depicts": []}</metadata>
-<rect width="1200" height="400" fill="#FAFAF7"/>
-<text x="40" y="62" font-size="22" font-weight="600" fill="#1F2328">containers</text>
-<rect x="40" y="100" width="1120" height="260" rx="14" fill="none" stroke="#D0D7DE" stroke-dasharray="4 4"/>
-<text x="600" y="236" font-size="15" fill="#6E7781" text-anchor="middle">TBD — not drawn yet</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Inter, &#x27;Segoe UI&#x27;, system-ui, -apple-system, sans-serif">
+<metadata id="alignment">{"id":"containers","status":"current","drawn_at":"b190c9f98323a718165ff2cbbc9104f6ae87b97b","covers":["packages/**","prompts/**"],"depicts":["deepseek"]}</metadata>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606A"/></marker></defs>
+<rect width="1200" height="760" fill="#FAFAF7"/>
+<text x="40" y="62" font-size="22" fill="#1F2328" text-anchor="start" font-weight="600">Containers and components</text>
+<text x="40" y="86" font-size="12" fill="#6E7781" text-anchor="start">mechanical-muse · drawn at b190c9f · 2026-12-11</text>
+<circle cx="80" cy="236" r="12" fill="#FFF4E5" stroke="#BC4C00" stroke-width="1.5"/><path d="M60,276 Q60,252 80,252 Q100,252 100,276 Z" fill="#FFF4E5" stroke="#BC4C00" stroke-width="1.5"/>
+<text x="80" y="296" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">You</text>
+<rect x="170" y="110" width="700" height="610" rx="14" fill="none" stroke="#D0D7DE" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="186" y="130" font-size="11" fill="#6E7781" text-anchor="start" font-weight="600">THIS COMPUTER</text>
+<rect x="200" y="150" width="170" height="70" rx="10" fill="#E8F0FE" stroke="#2F6FEB" stroke-width="1.5"/>
+<text x="285.0" y="180.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">Web UI</text>
+<text x="285.0" y="200.0" font-size="12" fill="#57606A" text-anchor="middle">ui/index.html</text>
+<rect x="530" y="150" width="200" height="70" rx="10" fill="#E8F0FE" stroke="#2F6FEB" stroke-width="1.5"/>
+<text x="630.0" y="180.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">Server</text>
+<text x="630.0" y="200.0" font-size="12" fill="#57606A" text-anchor="middle">server.ts · 127.0.0.1:4321</text>
+<rect x="200" y="300" width="160" height="70" rx="10" fill="#E8F0FE" stroke="#2F6FEB" stroke-width="1.5"/>
+<text x="280.0" y="330.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">CLI</text>
+<text x="280.0" y="350.0" font-size="12" fill="#57606A" text-anchor="middle">cli.ts · muse &lt;cmd&gt;</text>
+<rect x="420" y="268" width="420" height="274" rx="14" fill="none" stroke="#D0D7DE" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="436" y="288" font-size="11" fill="#6E7781" text-anchor="start" font-weight="600">ENGINE</text>
+<rect x="440" y="305" width="180" height="70" rx="10" fill="#E8F0FE" stroke="#2F6FEB" stroke-width="1.5"/>
+<text x="530.0" y="335.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">Trainer</text>
+<text x="530.0" y="355.0" font-size="12" fill="#57606A" text-anchor="middle">training.ts · fourway.ts</text>
+<rect x="640" y="305" width="180" height="70" rx="10" fill="#E8F0FE" stroke="#2F6FEB" stroke-width="1.5"/>
+<text x="730.0" y="335.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">Reader</text>
+<text x="730.0" y="355.0" font-size="12" fill="#57606A" text-anchor="middle">inference.ts · tools.ts</text>
+<rect x="440" y="440" width="180" height="80" rx="10" fill="#E8F0FE" stroke="#2F6FEB" stroke-width="1.5"/>
+<text x="530.0" y="467.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">Library</text>
+<text x="530.0" y="487.0" font-size="12" fill="#57606A" text-anchor="middle">library.ts · profiles.ts</text>
+<text x="530.0" y="503.0" font-size="12" fill="#57606A" text-anchor="middle">profiles, references, works</text>
+<rect x="640" y="440" width="180" height="80" rx="10" fill="#E8F0FE" stroke="#2F6FEB" stroke-width="1.5"/>
+<text x="730.0" y="467.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">Run pipeline</text>
+<text x="730.0" y="487.0" font-size="12" fill="#57606A" text-anchor="middle">packet → log → call</text>
+<text x="730.0" y="503.0" font-size="12" fill="#57606A" text-anchor="middle">run · client · limits · budget</text>
+<rect x="200" y="440" width="160" height="80" rx="10" fill="#E8F0FE" stroke="#2F6FEB" stroke-width="1.5"/>
+<text x="280.0" y="467.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">Core</text>
+<text x="280.0" y="487.0" font-size="12" fill="#57606A" text-anchor="middle">packages/core</text>
+<text x="280.0" y="503.0" font-size="12" fill="#57606A" text-anchor="middle">story files, copy checks</text>
+<path d="M440,609 L440,681 A90.0,9 0 0 0 620,681 L620,609" fill="#E6F4EA" stroke="#1A7F37" stroke-width="1.5"/><ellipse cx="530.0" cy="609" rx="90.0" ry="9" fill="#E6F4EA" stroke="#1A7F37" stroke-width="1.5"/>
+<text x="530.0" y="646.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">Workspace</text>
+<text x="530.0" y="666.0" font-size="12" fill="#57606A" text-anchor="middle">workspace/ · not in git</text>
+<path d="M690,609 L690,681 A75.0,9 0 0 0 840,681 L840,609" fill="#E6F4EA" stroke="#1A7F37" stroke-width="1.5"/><ellipse cx="765.0" cy="609" rx="75.0" ry="9" fill="#E6F4EA" stroke="#1A7F37" stroke-width="1.5"/>
+<text x="765.0" y="646.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">.env</text>
+<text x="765.0" y="666.0" font-size="12" fill="#57606A" text-anchor="middle">DEEPSEEK_API_KEY</text>
+<rect x="960" y="440" width="200" height="80" rx="10" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1060.0" y="475.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">DeepSeek API</text>
+<text x="1060.0" y="495.0" font-size="12" fill="#57606A" text-anchor="middle">deepseek-flash</text>
+<path d="M102,245 L150,245 L150,185 L200,185" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M102,278 L150,278 L150,335 L200,335" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M370,185 L530,185" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M280,300 L280,248 L580,248 L580,220" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M630,220 L630,268" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M360,335 L420,335" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M530,375 L530,440" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M605,375 L605,407 L680,407 L680,440" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M760,375 L760,440" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M420,480 L360,480" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M530,520 L530,600" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M280,520 L280,645 L440,645" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M660,520 L660,560 L600,560 L600,600" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M765,600 L765,520" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M820,480 L960,480" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="119.5" y="202" width="61.0" height="20" rx="10" fill="#FAFAF7"/>
+<text x="150" y="216" font-size="12" fill="#57606A" text-anchor="middle">browser</text>
+<rect x="116.1" y="298" width="67.8" height="20" rx="10" fill="#FAFAF7"/>
+<text x="150" y="312" font-size="12" fill="#57606A" text-anchor="middle">terminal</text>
+<rect x="412.8" y="175.0" width="74.5" height="20" rx="10" fill="#FAFAF7"/>
+<text x="450.0" y="189.0" font-size="12" fill="#57606A" text-anchor="middle">HTTP JSON</text>
+<rect x="385.9" y="238" width="128.2" height="20" rx="10" fill="#FAFAF7"/>
+<text x="450" y="252" font-size="12" fill="#57606A" text-anchor="middle">muse serve starts</text>
+<rect x="644.2" y="234" width="47.6" height="20" rx="10" fill="#FAFAF7"/>
+<text x="668" y="248" font-size="12" fill="#57606A" text-anchor="middle">calls</text>
+<rect x="366.2" y="308" width="47.6" height="20" rx="10" fill="#FAFAF7"/>
+<text x="390" y="322" font-size="12" fill="#57606A" text-anchor="middle">calls</text>
+<rect x="479.3" y="397" width="101.4" height="20" rx="10" fill="#FAFAF7"/>
+<text x="530" y="411" font-size="12" fill="#57606A" text-anchor="middle">profile edits</text>
+<rect x="618.2" y="397" width="47.6" height="20" rx="10" fill="#FAFAF7"/>
+<text x="642" y="411" font-size="12" fill="#57606A" text-anchor="middle">calls</text>
+<rect x="736.2" y="397" width="47.6" height="20" rx="10" fill="#FAFAF7"/>
+<text x="760" y="411" font-size="12" fill="#57606A" text-anchor="middle">calls</text>
+<rect x="369.6" y="453" width="40.9" height="20" rx="10" fill="#FAFAF7"/>
+<text x="390" y="467" font-size="12" fill="#57606A" text-anchor="middle">uses</text>
+<rect x="476.0" y="550" width="108.1" height="20" rx="10" fill="#FAFAF7"/>
+<text x="530" y="564" font-size="12" fill="#57606A" text-anchor="middle">reads / writes</text>
+<rect x="292.5" y="635" width="135.0" height="20" rx="10" fill="#FAFAF7"/>
+<text x="360" y="649" font-size="12" fill="#57606A" text-anchor="middle">works&#x27; story files</text>
+<rect x="586.0" y="568" width="87.9" height="20" rx="10" fill="#FAFAF7"/>
+<text x="630" y="582" font-size="12" fill="#57606A" text-anchor="middle">packet logs</text>
+<rect x="734.5" y="550" width="61.0" height="20" rx="10" fill="#FAFAF7"/>
+<text x="765" y="564" font-size="12" fill="#57606A" text-anchor="middle">API key</text>
+<rect x="825.9" y="470" width="128.2" height="20" rx="10" fill="#FAFAF7"/>
+<text x="890" y="484" font-size="12" fill="#57606A" text-anchor="middle">HTTPS · streaming</text>
 </svg>

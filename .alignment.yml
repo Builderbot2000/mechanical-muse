@@ -28,7 +28,7 @@ services:
     kind: ai
     provider: DeepSeek
     purpose: "Model API for every agent: scene-setter, writer, evaluator"
-    secret_ref: ".env"
+    secret_ref: "env:DEEPSEEK_API_KEY (repo .env)"
     billing: "Paid runs need --spend and draw from workspace/budget.json"
     notes: "Tests use a fake DeepSeek API; not yet run against the real one"
 

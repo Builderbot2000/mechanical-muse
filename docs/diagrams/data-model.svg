@@ -1,7 +1,109 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
-<metadata id="alignment">{"id": "data-model", "status": "tbd", "drawn_at": null, "covers": [], "depicts": []}</metadata>
-<rect width="1200" height="400" fill="#FAFAF7"/>
-<text x="40" y="62" font-size="22" font-weight="600" fill="#1F2328">data-model</text>
-<rect x="40" y="100" width="1120" height="260" rx="14" fill="none" stroke="#D0D7DE" stroke-dasharray="4 4"/>
-<text x="600" y="236" font-size="15" fill="#6E7781" text-anchor="middle">TBD — not drawn yet</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Inter, &#x27;Segoe UI&#x27;, system-ui, -apple-system, sans-serif">
+<metadata id="alignment">{"id":"data-model","status":"current","drawn_at":"b190c9f98323a718165ff2cbbc9104f6ae87b97b","covers":["packages/engine/src/library.ts","packages/engine/src/profiles.ts","packages/engine/src/training.ts","packages/engine/src/inference.ts","packages/engine/src/budget.ts","packages/engine/src/run.ts","packages/core/src/story.ts","templates/**"],"depicts":[]}</metadata>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606A"/></marker></defs>
+<rect width="1200" height="760" fill="#FAFAF7"/>
+<text x="40" y="62" font-size="22" fill="#1F2328" text-anchor="start" font-weight="600">Data model (workspace files)</text>
+<text x="40" y="86" font-size="12" fill="#6E7781" text-anchor="start">mechanical-muse · drawn at b190c9f · 2026-12-11</text>
+<rect x="40" y="120" width="230" height="110" rx="10" fill="#FFFFFF" stroke="#1A7F37" stroke-width="1.5"/><path d="M40,130 A10,10 0 0 1 50,120 L260,120 A10,10 0 0 1 270,130 L270,164 L40,164 Z" fill="#E6F4EA" stroke="#1A7F37" stroke-width="1.5"/>
+<text x="52" y="140" font-size="15" fill="#1F2328" text-anchor="start" font-weight="600">Reference</text>
+<text x="52" y="157" font-size="11" fill="#57606A" text-anchor="start">references/&lt;name&gt;/</text>
+<text x="52" y="184" font-size="12" fill="#1F2328" text-anchor="start">meta.yml</text>
+<text x="52" y="202" font-size="12" fill="#1F2328" text-anchor="start">chapters/NN.md</text>
+<text x="52" y="220" font-size="12" fill="#1F2328" text-anchor="start">excluded chapters (benchmark)</text>
+<rect x="340" y="120" width="230" height="146" rx="10" fill="#FFFFFF" stroke="#1A7F37" stroke-width="1.5"/><path d="M340,130 A10,10 0 0 1 350,120 L560,120 A10,10 0 0 1 570,130 L570,164 L340,164 Z" fill="#E6F4EA" stroke="#1A7F37" stroke-width="1.5"/>
+<text x="352" y="140" font-size="15" fill="#1F2328" text-anchor="start" font-weight="600">Profile</text>
+<text x="352" y="157" font-size="11" fill="#57606A" text-anchor="start">profiles/&lt;name&gt;/profile.yml</text>
+<text x="352" y="184" font-size="12" fill="#1F2328" text-anchor="start">parents: [profile …]</text>
+<text x="352" y="202" font-size="12" fill="#1F2328" text-anchor="start">reference (optional)</text>
+<text x="352" y="220" font-size="12" fill="#1F2328" text-anchor="start">settings: only overrides</text>
+<text x="352" y="238" font-size="12" fill="#1F2328" text-anchor="start">items: name → item</text>
+<text x="352" y="256" font-size="12" fill="#1F2328" text-anchor="start">history.jsonl (undo)</text>
+<rect x="650" y="120" width="230" height="128" rx="10" fill="#FFFFFF" stroke="#1A7F37" stroke-width="1.5"/><path d="M650,130 A10,10 0 0 1 660,120 L870,120 A10,10 0 0 1 880,130 L880,164 L650,164 Z" fill="#E6F4EA" stroke="#1A7F37" stroke-width="1.5"/>
+<text x="662" y="140" font-size="15" fill="#1F2328" text-anchor="start" font-weight="600">Item</text>
+<text x="662" y="157" font-size="11" fill="#57606A" text-anchor="start">inside profile.yml items</text>
+<text x="662" y="184" font-size="12" fill="#1F2328" text-anchor="start">text, with {{placeholders}}</text>
+<text x="662" y="202" font-size="12" fill="#1F2328" text-anchor="start">near-task · priority</text>
+<text x="662" y="220" font-size="12" fill="#1F2328" text-anchor="start">examples · excerpt</text>
+<text x="662" y="238" font-size="12" fill="#1F2328" text-anchor="start">off: switch inherited off</text>
+<rect x="940" y="120" width="220" height="110" rx="10" fill="#FFFFFF" stroke="#1A7F37" stroke-width="1.5"/><path d="M940,130 A10,10 0 0 1 950,120 L1150,120 A10,10 0 0 1 1160,130 L1160,164 L940,164 Z" fill="#E6F4EA" stroke="#1A7F37" stroke-width="1.5"/>
+<text x="952" y="140" font-size="15" fill="#1F2328" text-anchor="start" font-weight="600">Budget</text>
+<text x="952" y="157" font-size="11" fill="#57606A" text-anchor="start">workspace/budget.json</text>
+<text x="952" y="184" font-size="12" fill="#1F2328" text-anchor="start">limit ($) · spent ($)</text>
+<text x="952" y="202" font-size="12" fill="#1F2328" text-anchor="start">prices per model</text>
+<text x="952" y="220" font-size="12" fill="#1F2328" text-anchor="start">checked before every call</text>
+<rect x="40" y="340" width="230" height="146" rx="10" fill="#FFFFFF" stroke="#1A7F37" stroke-width="1.5"/><path d="M40,350 A10,10 0 0 1 50,340 L260,340 A10,10 0 0 1 270,350 L270,384 L40,384 Z" fill="#E6F4EA" stroke="#1A7F37" stroke-width="1.5"/>
+<text x="52" y="360" font-size="15" fill="#1F2328" text-anchor="start" font-weight="600">Work</text>
+<text x="52" y="377" font-size="11" fill="#57606A" text-anchor="start">works/&lt;name&gt;/</text>
+<text x="52" y="404" font-size="12" fill="#1F2328" text-anchor="start">profile/ (own profile)</text>
+<text x="52" y="422" font-size="12" fill="#1F2328" text-anchor="start">outline/ · manuscript/</text>
+<text x="52" y="440" font-size="12" fill="#1F2328" text-anchor="start">state/ characters, world,</text>
+<text x="52" y="458" font-size="12" fill="#1F2328" text-anchor="start">   threads, timeline</text>
+<text x="52" y="476" font-size="12" fill="#1F2328" text-anchor="start">log/ flags · hand-edits</text>
+<rect x="340" y="340" width="230" height="110" rx="10" fill="#FFFFFF" stroke="#1A7F37" stroke-width="1.5"/><path d="M340,350 A10,10 0 0 1 350,340 L560,340 A10,10 0 0 1 570,350 L570,384 L340,384 Z" fill="#E6F4EA" stroke="#1A7F37" stroke-width="1.5"/>
+<text x="352" y="360" font-size="15" fill="#1F2328" text-anchor="start" font-weight="600">Training session</text>
+<text x="352" y="377" font-size="11" fill="#57606A" text-anchor="start">&lt;profile&gt;/training/</text>
+<text x="352" y="404" font-size="12" fill="#1F2328" text-anchor="start">prompts: practice, held-back</text>
+<text x="352" y="422" font-size="12" fill="#1F2328" text-anchor="start">rounds (count)</text>
+<text x="352" y="440" font-size="12" fill="#1F2328" text-anchor="start">glossary</text>
+<rect x="650" y="340" width="230" height="164" rx="10" fill="#FFFFFF" stroke="#1A7F37" stroke-width="1.5"/><path d="M650,350 A10,10 0 0 1 660,340 L870,340 A10,10 0 0 1 880,350 L880,384 L650,384 Z" fill="#E6F4EA" stroke="#1A7F37" stroke-width="1.5"/>
+<text x="662" y="360" font-size="15" fill="#1F2328" text-anchor="start" font-weight="600">Round</text>
+<text x="662" y="377" font-size="11" fill="#57606A" text-anchor="start">training/rounds/NN/</text>
+<text x="662" y="404" font-size="12" fill="#1F2328" text-anchor="start">mode steered | automatic</text>
+<text x="662" y="422" font-size="12" fill="#1F2328" text-anchor="start">kind edit | prune · state</text>
+<text x="662" y="440" font-size="12" fill="#1F2328" text-anchor="start">scenes · drafts before/after</text>
+<text x="662" y="458" font-size="12" fill="#1F2328" text-anchor="start">proposals · tried edits</text>
+<text x="662" y="476" font-size="12" fill="#1F2328" text-anchor="start">picks (you) · votes (comparer)</text>
+<text x="662" y="494" font-size="12" fill="#1F2328" text-anchor="start">result kept | dropped</text>
+<rect x="40" y="560" width="230" height="110" rx="10" fill="#FFFFFF" stroke="#1A7F37" stroke-width="1.5"/><path d="M40,570 A10,10 0 0 1 50,560 L260,560 A10,10 0 0 1 270,570 L270,604 L40,604 Z" fill="#E6F4EA" stroke="#1A7F37" stroke-width="1.5"/>
+<text x="52" y="580" font-size="15" fill="#1F2328" text-anchor="start" font-weight="600">Take</text>
+<text x="52" y="597" font-size="11" fill="#57606A" text-anchor="start">works/&lt;name&gt;/takes/&lt;scene&gt;/</text>
+<text x="52" y="624" font-size="12" fill="#1F2328" text-anchor="start">brief.md</text>
+<text x="52" y="642" font-size="12" fill="#1F2328" text-anchor="start">take N text</text>
+<text x="52" y="660" font-size="12" fill="#1F2328" text-anchor="start">kept → manuscript/&lt;scene&gt;.md</text>
+<rect x="340" y="560" width="230" height="110" rx="10" fill="#FFFFFF" stroke="#1A7F37" stroke-width="1.5"/><path d="M340,570 A10,10 0 0 1 350,560 L560,560 A10,10 0 0 1 570,570 L570,604 L340,604 Z" fill="#E6F4EA" stroke="#1A7F37" stroke-width="1.5"/>
+<text x="352" y="580" font-size="15" fill="#1F2328" text-anchor="start" font-weight="600">Held-back run</text>
+<text x="352" y="597" font-size="11" fill="#57606A" text-anchor="start">training/heldback/NN/</text>
+<text x="352" y="624" font-size="12" fill="#1F2328" text-anchor="start">after round N</text>
+<text x="352" y="642" font-size="12" fill="#1F2328" text-anchor="start">per prompt: pass, why</text>
+<text x="352" y="660" font-size="12" fill="#1F2328" text-anchor="start">passed (all)</text>
+<rect x="940" y="560" width="220" height="128" rx="10" fill="#FFFFFF" stroke="#1A7F37" stroke-width="1.5"/><path d="M940,570 A10,10 0 0 1 950,560 L1150,560 A10,10 0 0 1 1160,570 L1160,604 L940,604 Z" fill="#E6F4EA" stroke="#1A7F37" stroke-width="1.5"/>
+<text x="952" y="580" font-size="15" fill="#1F2328" text-anchor="start" font-weight="600">Packet log</text>
+<text x="952" y="597" font-size="11" fill="#57606A" text-anchor="start">.../packets/*.json</text>
+<text x="952" y="624" font-size="12" fill="#1F2328" text-anchor="start">agent · label · model</text>
+<text x="952" y="642" font-size="12" fill="#1F2328" text-anchor="start">included / omitted</text>
+<text x="952" y="660" font-size="12" fill="#1F2328" text-anchor="start">messages · reply</text>
+<text x="952" y="678" font-size="12" fill="#1F2328" text-anchor="start">usage · duration</text>
+<path d="M400,120 L400,100 L510,100 L510,120" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M340,175 L270,175" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M570,190 L650,190" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M110,340 L110,305 L390,305 L390,266" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M500,266 L500,340" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M570,390 L650,390" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M455,440 L455,560" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M150,486 L150,560" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M765,520 L765,615 L940,615" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M270,460 L305,460 L305,715 L1050,715 L1050,676" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1050,560 L1050,230" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="380.8" y="90" width="148.4" height="20" rx="10" fill="#FAFAF7"/>
+<text x="455" y="104" font-size="12" fill="#57606A" text-anchor="middle">parents (any number)</text>
+<rect x="284.6" y="165" width="40.9" height="20" rx="10" fill="#FAFAF7"/>
+<text x="305" y="179" font-size="12" fill="#57606A" text-anchor="middle">0..1</text>
+<rect x="589.6" y="180" width="40.9" height="20" rx="10" fill="#FAFAF7"/>
+<text x="610" y="194" font-size="12" fill="#57606A" text-anchor="middle">1..*</text>
+<rect x="206.0" y="295" width="87.9" height="20" rx="10" fill="#FAFAF7"/>
+<text x="250" y="309" font-size="12" fill="#57606A" text-anchor="middle">own profile</text>
+<rect x="466.1" y="295" width="67.8" height="20" rx="10" fill="#FAFAF7"/>
+<text x="500" y="309" font-size="12" fill="#57606A" text-anchor="middle">training</text>
+<rect x="589.6" y="380" width="40.9" height="20" rx="10" fill="#FAFAF7"/>
+<text x="610" y="394" font-size="12" fill="#57606A" text-anchor="middle">1..*</text>
+<rect x="401.0" y="495" width="108.1" height="20" rx="10" fill="#FAFAF7"/>
+<text x="455" y="509" font-size="12" fill="#57606A" text-anchor="middle">held-back runs</text>
+<rect x="126.2" y="513" width="47.6" height="20" rx="10" fill="#FAFAF7"/>
+<text x="150" y="527" font-size="12" fill="#57606A" text-anchor="middle">takes</text>
+<rect x="819.5" y="605" width="61.0" height="20" rx="10" fill="#FAFAF7"/>
+<text x="850" y="619" font-size="12" fill="#57606A" text-anchor="middle">packets</text>
+<rect x="639.2" y="705" width="121.5" height="20" rx="10" fill="#FAFAF7"/>
+<text x="700" y="719" font-size="12" fill="#57606A" text-anchor="middle">packets (reader)</text>
+<rect x="985.9" y="390" width="128.2" height="20" rx="10" fill="#FAFAF7"/>
+<text x="1050" y="404" font-size="12" fill="#57606A" text-anchor="middle">each call charged</text>
 </svg>

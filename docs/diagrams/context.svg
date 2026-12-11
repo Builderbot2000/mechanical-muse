@@ -1,7 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
-<metadata id="alignment">{"id": "context", "status": "tbd", "drawn_at": null, "covers": [], "depicts": []}</metadata>
-<rect width="1200" height="400" fill="#FAFAF7"/>
-<text x="40" y="62" font-size="22" font-weight="600" fill="#1F2328">context</text>
-<rect x="40" y="100" width="1120" height="260" rx="14" fill="none" stroke="#D0D7DE" stroke-dasharray="4 4"/>
-<text x="600" y="236" font-size="15" fill="#6E7781" text-anchor="middle">TBD — not drawn yet</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" width="1200" height="580" font-family="Inter, &#x27;Segoe UI&#x27;, system-ui, -apple-system, sans-serif">
+<metadata id="alignment">{"id":"context","status":"current","drawn_at":"b190c9f98323a718165ff2cbbc9104f6ae87b97b","covers":["packages/**","prompts/**","templates/**"],"depicts":["deepseek","github","jira"]}</metadata>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606A"/></marker></defs>
+<rect width="1200" height="580" fill="#FAFAF7"/>
+<text x="40" y="62" font-size="22" fill="#1F2328" text-anchor="start" font-weight="600">System context</text>
+<text x="40" y="86" font-size="12" fill="#6E7781" text-anchor="start">mechanical-muse · drawn at b190c9f · 2026-12-11</text>
+<circle cx="120" cy="234" r="12" fill="#FFF4E5" stroke="#BC4C00" stroke-width="1.5"/><path d="M100,274 Q100,250 120,250 Q140,250 140,274 Z" fill="#FFF4E5" stroke="#BC4C00" stroke-width="1.5"/>
+<text x="120" y="294" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">You</text>
+<text x="120" y="310" font-size="12" fill="#57606A" text-anchor="middle">writer and developer</text>
+<rect x="430" y="180" width="340" height="160" rx="10" fill="#E8F0FE" stroke="#2F6FEB" stroke-width="1.5"/>
+<text x="600.0" y="239.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">Mechanical Muse</text>
+<text x="600.0" y="259.0" font-size="12" fill="#57606A" text-anchor="middle">Local app + muse CLI on 127.0.0.1</text>
+<text x="600.0" y="275.0" font-size="12" fill="#57606A" text-anchor="middle">Train a style · read and grow a story</text>
+<text x="600.0" y="291.0" font-size="12" fill="#57606A" text-anchor="middle">Library of profiles, references, works</text>
+<rect x="930" y="200" width="230" height="120" rx="10" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1045.0" y="239.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">DeepSeek API</text>
+<text x="1045.0" y="259.0" font-size="12" fill="#57606A" text-anchor="middle">deepseek-flash for all 10 agents</text>
+<text x="1045.0" y="275.0" font-size="12" fill="#57606A" text-anchor="middle">paid, behind one budget</text>
+<text x="1045.0" y="291.0" font-size="12" fill="#57606A" text-anchor="middle">tests use a local fake</text>
+<path d="M160,260 L430,260" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M770,260 L930,260" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="300" y="400" width="600" height="125" rx="14" fill="none" stroke="#D0D7DE" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="316" y="420" font-size="11" fill="#6E7781" text-anchor="start" font-weight="600">DEVELOPMENT</text>
+<rect x="330" y="435" width="250" height="70" rx="10" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="455.0" y="465.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">GitHub</text>
+<text x="455.0" y="485.0" font-size="12" fill="#57606A" text-anchor="middle">Builderbot2000/mechanical-muse</text>
+<rect x="620" y="435" width="250" height="70" rx="10" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="745.0" y="465.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">Jira</text>
+<text x="745.0" y="485.0" font-size="12" fill="#57606A" text-anchor="middle">project MUSE · specs, history</text>
+<path d="M110,330 L110,470 L330,470" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M130,330 L130,550 L745,550 L745,505" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M500,340 L500,435" fill="none" stroke="#57606A" stroke-width="1.5" stroke-dasharray="2 4" marker-end="url(#arr)"/>
+<path d="M700,435 L700,340" fill="none" stroke="#57606A" stroke-width="1.5" stroke-dasharray="2 4" marker-end="url(#arr)"/>
+<rect x="190.6" y="250.0" width="208.9" height="20" rx="10" fill="#FAFAF7"/>
+<text x="295.0" y="264.0" font-size="12" fill="#57606A" text-anchor="middle">trains styles · reads stories</text>
+<rect x="802.7" y="250.0" width="94.6" height="20" rx="10" fill="#FAFAF7"/>
+<text x="850.0" y="264.0" font-size="12" fill="#57606A" text-anchor="middle">chat · HTTPS</text>
+<rect x="176.0" y="460" width="87.9" height="20" rx="10" fill="#FAFAF7"/>
+<text x="220" y="474" font-size="12" fill="#57606A" text-anchor="middle">pushes code</text>
+<rect x="392.7" y="540" width="94.6" height="20" rx="10" fill="#FAFAF7"/>
+<text x="440" y="554" font-size="12" fill="#57606A" text-anchor="middle">writes specs</text>
+<rect x="439.2" y="377.5" width="121.5" height="20" rx="10" fill="#FAFAF7"/>
+<text x="500.0" y="391.5" font-size="12" fill="#57606A" text-anchor="middle">source hosted on</text>
+<rect x="662.8" y="377.5" width="74.5" height="20" rx="10" fill="#FAFAF7"/>
+<text x="700.0" y="391.5" font-size="12" fill="#57606A" text-anchor="middle">specifies</text>
 </svg>

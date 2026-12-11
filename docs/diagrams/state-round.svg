@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" font-family="Inter, &#x27;Segoe UI&#x27;, system-ui, -apple-system, sans-serif">
+<metadata id="alignment">{"id":"state-round","status":"current","drawn_at":"b190c9f98323a718165ff2cbbc9104f6ae87b97b","covers":["packages/engine/src/training.ts"],"depicts":[]}</metadata>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606A"/></marker></defs>
+<rect width="1200" height="660" fill="#FAFAF7"/>
+<text x="40" y="62" font-size="22" fill="#1F2328" text-anchor="start" font-weight="600">State · training round</text>
+<text x="40" y="86" font-size="12" fill="#6E7781" text-anchor="start">mechanical-muse · drawn at b190c9f · 2026-12-11 · Round.state in training.ts</text>
+<rect x="140" y="100" width="960" height="290" rx="14" fill="none" stroke="#D0D7DE" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="156" y="120" font-size="11" fill="#6E7781" text-anchor="start" font-weight="600">OPEN</text>
+<circle cx="100" cy="312" r="8" fill="#1F2328"/>
+<rect x="200" y="280" width="170" height="64" rx="10" fill="#E8F0FE" stroke="#2F6FEB" stroke-width="1.5"/>
+<text x="285.0" y="307.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">review</text>
+<text x="285.0" y="327.0" font-size="12" fill="#57606A" text-anchor="middle">&#x27;before&#x27; drafts written</text>
+<rect x="410" y="150" width="170" height="64" rx="10" fill="#E8F0FE" stroke="#2F6FEB" stroke-width="1.5"/>
+<text x="495.0" y="177.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">question</text>
+<text x="495.0" y="197.0" font-size="12" fill="#57606A" text-anchor="middle">evaluator asked one</text>
+<rect x="600" y="280" width="170" height="64" rx="10" fill="#E8F0FE" stroke="#2F6FEB" stroke-width="1.5"/>
+<text x="685.0" y="307.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">proposed</text>
+<text x="685.0" y="327.0" font-size="12" fill="#57606A" text-anchor="middle">edits to try</text>
+<rect x="890" y="280" width="170" height="64" rx="10" fill="#E8F0FE" stroke="#2F6FEB" stroke-width="1.5"/>
+<text x="975.0" y="307.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">compare</text>
+<text x="975.0" y="327.0" font-size="12" fill="#57606A" text-anchor="middle">&#x27;after&#x27; drafts written</text>
+<rect x="890" y="490" width="170" height="64" rx="10" fill="#E8F0FE" stroke="#2F6FEB" stroke-width="1.5"/>
+<text x="975.0" y="517.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">done</text>
+<text x="975.0" y="537.0" font-size="12" fill="#57606A" text-anchor="middle">result kept | dropped</text>
+<circle cx="975" cy="620" r="11" fill="none" stroke="#1F2328" stroke-width="1.5"/><circle cx="975" cy="620" r="6" fill="#1F2328"/>
+<path d="M108,312 L200,312" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M285,280 L285,182 L410,182" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M460,150 L460,128 L530,128 L530,150" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M580,182 L685,182 L685,280" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M370,312 L600,312" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M770,312 L890,312" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M100,320 L100,460 L620,460 L620,344" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M750,344 L750,522 L890,522" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M975,344 L975,490" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1100,230 L1150,230 L1150,522 L1060,522" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M975,554 L975,607" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="111.4" y="282" width="81.2" height="20" rx="10" fill="#FAFAF7"/>
+<text x="152" y="296" font-size="12" fill="#57606A" text-anchor="middle">startRound</text>
+<rect x="227.6" y="221" width="114.8" height="20" rx="10" fill="#FAFAF7"/>
+<text x="285" y="235" font-size="12" fill="#57606A" text-anchor="middle">propose(): asks</text>
+<rect x="454.4" y="118" width="81.2" height="20" rx="10" fill="#FAFAF7"/>
+<text x="495" y="132" font-size="12" fill="#57606A" text-anchor="middle">asks again</text>
+<rect x="614.2" y="221" width="141.7" height="20" rx="10" fill="#FAFAF7"/>
+<text x="685" y="235" font-size="12" fill="#57606A" text-anchor="middle">answer(), propose()</text>
+<rect x="424.2" y="302" width="121.5" height="20" rx="10" fill="#FAFAF7"/>
+<text x="485" y="316" font-size="12" fill="#57606A" text-anchor="middle">propose(): edits</text>
+<rect x="769.2" y="302" width="121.5" height="20" rx="10" fill="#FAFAF7"/>
+<text x="830" y="316" font-size="12" fill="#57606A" text-anchor="middle">approve, redraft</text>
+<rect x="232.0" y="450" width="255.9" height="20" rx="10" fill="#FAFAF7"/>
+<text x="360" y="464" font-size="12" fill="#57606A" text-anchor="middle">prune round: the removal is the edit</text>
+<rect x="622.0" y="410" width="255.9" height="20" rx="10" fill="#FAFAF7"/>
+<text x="750" y="424" font-size="12" fill="#57606A" text-anchor="middle">automatic: no rule passed term check</text>
+<rect x="863.8" y="442" width="222.3" height="20" rx="10" fill="#FAFAF7"/>
+<text x="975" y="456" font-size="12" fill="#57606A" text-anchor="middle">picks or votes → kept | dropped</text>
+<rect x="1112.8" y="366" width="74.5" height="20" rx="10" fill="#FAFAF7"/>
+<text x="1150" y="380" font-size="12" fill="#57606A" text-anchor="middle">discard()</text>
+</svg>

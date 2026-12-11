@@ -1,7 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
-<metadata id="alignment">{"id": "sequence-automatic-training", "status": "tbd", "drawn_at": null, "covers": [], "depicts": []}</metadata>
-<rect width="1200" height="400" fill="#FAFAF7"/>
-<text x="40" y="62" font-size="22" font-weight="600" fill="#1F2328">sequence-automatic-training</text>
-<rect x="40" y="100" width="1120" height="260" rx="14" fill="none" stroke="#D0D7DE" stroke-dasharray="4 4"/>
-<text x="600" y="236" font-size="15" fill="#6E7781" text-anchor="middle">TBD — not drawn yet</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 838" width="1200" height="838" font-family="Inter, &#x27;Segoe UI&#x27;, system-ui, -apple-system, sans-serif">
+<metadata id="alignment">{"id":"sequence-automatic-training","status":"current","drawn_at":"b190c9f98323a718165ff2cbbc9104f6ae87b97b","covers":["packages/engine/src/training.ts","packages/engine/src/server.ts","packages/engine/src/cli.ts","packages/engine/src/run.ts","packages/engine/src/client.ts"],"depicts":["deepseek"]}</metadata>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606A"/></marker></defs>
+<rect width="1200" height="838" fill="#FAFAF7"/>
+<text x="40" y="62" font-size="22" fill="#1F2328" text-anchor="start" font-weight="600">Sequence · automatic training</text>
+<text x="40" y="86" font-size="12" fill="#6E7781" text-anchor="start">mechanical-muse · drawn at b190c9f · 2026-12-11</text>
+<path d="M100.0,160 L100.0,808" stroke="#D0D7DE" stroke-width="1.5" stroke-dasharray="3 4"/>
+<rect x="22.0" y="106" width="156" height="54" rx="10" fill="#FFF4E5" stroke="#BC4C00" stroke-width="1.5"/>
+<text x="100.0" y="128.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">You</text>
+<text x="100.0" y="148.0" font-size="12" fill="#57606A" text-anchor="middle">Training page or CLI</text>
+<path d="M350.0,160 L350.0,808" stroke="#D0D7DE" stroke-width="1.5" stroke-dasharray="3 4"/>
+<rect x="272.0" y="106" width="156" height="54" rx="10" fill="#E8F0FE" stroke="#2F6FEB" stroke-width="1.5"/>
+<text x="350.0" y="128.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">Trainer</text>
+<text x="350.0" y="148.0" font-size="12" fill="#57606A" text-anchor="middle">training.ts</text>
+<path d="M600.0,160 L600.0,808" stroke="#D0D7DE" stroke-width="1.5" stroke-dasharray="3 4"/>
+<rect x="522.0" y="106" width="156" height="54" rx="10" fill="#E8F0FE" stroke="#2F6FEB" stroke-width="1.5"/>
+<text x="600.0" y="128.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">Run pipeline</text>
+<text x="600.0" y="148.0" font-size="12" fill="#57606A" text-anchor="middle">packet · log</text>
+<path d="M850.0,160 L850.0,808" stroke="#D0D7DE" stroke-width="1.5" stroke-dasharray="3 4"/>
+<rect x="772.0" y="106" width="156" height="54" rx="10" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="850.0" y="128.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">DeepSeek API</text>
+<text x="850.0" y="148.0" font-size="12" fill="#57606A" text-anchor="middle">deepseek-flash</text>
+<path d="M1100.0,160 L1100.0,808" stroke="#D0D7DE" stroke-width="1.5" stroke-dasharray="3 4"/>
+<path d="M1022.0,113 L1022.0,153 A78.0,9 0 0 0 1178.0,153 L1178.0,113" fill="#E6F4EA" stroke="#1A7F37" stroke-width="1.5"/><ellipse cx="1100.0" cy="113" rx="78.0" ry="9" fill="#E6F4EA" stroke="#1A7F37" stroke-width="1.5"/>
+<text x="1100.0" y="134.0" font-size="15" fill="#1F2328" text-anchor="middle" font-weight="600">Workspace</text>
+<text x="1100.0" y="154.0" font-size="12" fill="#57606A" text-anchor="middle">profile/training/</text>
+<path d="M100.0,200 L346.0,200" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M350.0,242 L596.0,242" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M600.0,242 L846.0,242" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="260.0" y="268" width="930.0" height="450" rx="8" fill="none" stroke="#8C959F" stroke-width="1.2" stroke-dasharray="4 4"/>
+<path d="M260.0,276 A8,8 0 0 1 268.0,268 L786.2,268 L786.2,282 L778.2,290 L260.0,290 Z" fill="#EEF1F4" stroke="#8C959F" stroke-width="1.2"/>
+<text x="269.0" y="283" font-size="11" fill="#57606A" text-anchor="start" font-weight="600">LOOP · until held-back passes 2× in a row, max rounds, stop, limits or budget</text>
+<path d="M350.0,326 L596.0,326" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M600.0,326 L846.0,326" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M350.0,368 L596.0,368" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M600.0,368 L846.0,368" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M350.0,410 L596.0,410" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M600.0,410 L846.0,410" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M350.0,452 L596.0,452" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M600.0,452 L846.0,452" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M350.0,494 L596.0,494" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M600.0,494 L846.0,494" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M350.0,536 L1096.0,536" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="260.0" y="562" width="930.0" height="114" rx="8" fill="none" stroke="#8C959F" stroke-width="1.2" stroke-dasharray="4 4"/>
+<path d="M260.0,570 A8,8 0 0 1 268.0,562 L324.2,562 L324.2,576 L316.2,584 L260.0,584 Z" fill="#EEF1F4" stroke="#8C959F" stroke-width="1.2"/>
+<text x="269.0" y="577" font-size="11" fill="#57606A" text-anchor="start" font-weight="600">IF KEPT</text>
+<path d="M350.0,620 L596.0,620" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M600.0,620 L846.0,620" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M350.0,662 L1096.0,662" fill="none" stroke="#57606A" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M350.0,746 L104.0,746" fill="none" stroke="#57606A" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+<rect x="154.2" y="178" width="141.7" height="20" rx="10" fill="#FAFAF7"/>
+<text x="225.0" y="192" font-size="12" fill="#57606A" text-anchor="middle">1. train(maxRounds)</text>
+<rect x="273.1" y="220" width="403.8" height="20" rx="10" fill="#FAFAF7"/>
+<text x="475.0" y="234" font-size="12" fill="#57606A" text-anchor="middle">2. scene-setter: practice + held-back prompts, if none yet</text>
+<rect x="704.6" y="220" width="40.9" height="20" rx="10" fill="#FAFAF7"/>
+<text x="725.0" y="234" font-size="12" fill="#57606A" text-anchor="middle">chat</text>
+<rect x="357.1" y="304" width="235.8" height="20" rx="10" fill="#FAFAF7"/>
+<text x="475.0" y="318" font-size="12" fill="#57606A" text-anchor="middle">3. writer: draft scenes, &#x27;before&#x27;</text>
+<rect x="694.5" y="304" width="61.0" height="20" rx="10" fill="#FAFAF7"/>
+<text x="725.0" y="318" font-size="12" fill="#57606A" text-anchor="middle">chat ×3</text>
+<rect x="326.9" y="346" width="296.2" height="20" rx="10" fill="#FAFAF7"/>
+<text x="475.0" y="360" font-size="12" fill="#57606A" text-anchor="middle">4. evaluator: recurring faults → 1–3 edits</text>
+<rect x="704.6" y="346" width="40.9" height="20" rx="10" fill="#FAFAF7"/>
+<text x="725.0" y="360" font-size="12" fill="#57606A" text-anchor="middle">chat</text>
+<rect x="273.1" y="388" width="403.8" height="20" rx="10" fill="#FAFAF7"/>
+<text x="475.0" y="402" font-size="12" fill="#57606A" text-anchor="middle">5. term check: writer ± rule, describer, evaluator rewords</text>
+<rect x="694.5" y="388" width="61.0" height="20" rx="10" fill="#FAFAF7"/>
+<text x="725.0" y="402" font-size="12" fill="#57606A" text-anchor="middle">chat ×n</text>
+<rect x="353.8" y="430" width="242.5" height="20" rx="10" fill="#FAFAF7"/>
+<text x="475.0" y="444" font-size="12" fill="#57606A" text-anchor="middle">6. writer: redraft scenes, &#x27;after&#x27;</text>
+<rect x="694.5" y="430" width="61.0" height="20" rx="10" fill="#FAFAF7"/>
+<text x="725.0" y="444" font-size="12" fill="#57606A" text-anchor="middle">chat ×3</text>
+<rect x="343.7" y="472" width="262.6" height="20" rx="10" fill="#FAFAF7"/>
+<text x="475.0" y="486" font-size="12" fill="#57606A" text-anchor="middle">7. comparer: each pair in both orders</text>
+<rect x="694.5" y="472" width="61.0" height="20" rx="10" fill="#FAFAF7"/>
+<text x="725.0" y="486" font-size="12" fill="#57606A" text-anchor="middle">chat ×6</text>
+<rect x="546.6" y="514" width="356.7" height="20" rx="10" fill="#FAFAF7"/>
+<text x="725.0" y="528" font-size="12" fill="#57606A" text-anchor="middle">8. kept → profile edited; else dropped · round done</text>
+<rect x="306.7" y="598" width="336.6" height="20" rx="10" fill="#FAFAF7"/>
+<text x="475.0" y="612" font-size="12" fill="#57606A" text-anchor="middle">9. held-back check: writer + checker, copy check</text>
+<rect x="694.5" y="598" width="61.0" height="20" rx="10" fill="#FAFAF7"/>
+<text x="725.0" y="612" font-size="12" fill="#57606A" text-anchor="middle">chat ×n</text>
+<rect x="637.4" y="640" width="175.3" height="20" rx="10" fill="#FAFAF7"/>
+<text x="725.0" y="654" font-size="12" fill="#57606A" text-anchor="middle">10. record held-back run</text>
+<rect x="39.9" y="724" width="370.2" height="20" rx="10" fill="#FAFAF7"/>
+<text x="225.0" y="738" font-size="12" fill="#57606A" text-anchor="middle">11. &#x27;held-back scenes passed&#x27; · rounds done · stopped</text>
 </svg>
