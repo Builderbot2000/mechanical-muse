@@ -10,7 +10,7 @@ A standalone engine for writing long fiction with language models: like SillyTav
 
 ## Project alignment
 
-- Specs and implementation history: Jira project **MUSE** (link TBD: Atlassian site not set up yet)
+- Specs and implementation history: Jira project [Mechanical Muse (MUSE)](https://holonarchic.atlassian.net/jira/software/projects/MUSE/boards/2)
 - Diagrams: [docs/diagrams](docs/diagrams)
 
 ## Status

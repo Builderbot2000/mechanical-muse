@@ -18,7 +18,9 @@ services:
     kind: tracker
     provider: Atlassian
     purpose: Specs and implementation history
-    links: { console: TBD }          # Atlassian site not chosen yet
+    site: holonarchic.atlassian.net
+    project_name: Mechanical Muse
+    links: { console: "https://holonarchic.atlassian.net/jira/software/projects/MUSE/boards/2" }
   - id: github
     kind: source-control
     provider: GitHub
