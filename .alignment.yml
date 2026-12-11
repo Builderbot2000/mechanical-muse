@@ -23,7 +23,7 @@ services:
     kind: source-control
     provider: GitHub
     purpose: Repository
-    links: { console: "https://github.com/Builderbot2000/mechanical-muse" }
+    links: { console: "https://github.com/holonarchic/mechanical-muse" }
   - id: deepseek
     kind: ai
     provider: DeepSeek
