@@ -1,7 +1,27 @@
-# Project Alignment Standard manifest — see the project-alignment skill
-standard: "1.1"
+# Project Alignment Standard manifest — see the audit-project skill
+standard: "1.2"
+name: Mechanical Muse
 profile: service
 traits: [persistent-data, entity-lifecycle]
+
+summary: >
+  A standalone engine for writing long fiction with language models, built
+  around a manuscript rather than a chat. You shape a style once (training),
+  reuse it across works, then read and grow a story in a web-novel reader
+  (inference). Built to SPEC v1.0; runs locally against DeepSeek.
+status: active
+commands:
+  install: npm install
+  test: npm test  # free: fake DeepSeek API
+  typecheck: npm run typecheck
+  serve: npm run muse -- serve  # http://127.0.0.1:4321; add --spend for paid actions
+  help: npm run muse -- help
+
+# Where the Briefing state lives. See standard section H.
+briefing:
+  store: git
+  repo: https://github.com/holonarchic/projects.git
+  path: mechanical-muse
 
 tracker:
   service: jira
@@ -20,16 +40,20 @@ services:
     purpose: Specs and implementation history
     site: holonarchic.atlassian.net
     project_name: Mechanical Muse
+    health: { status_page: "https://jira-software.status.atlassian.com" }
     links: { console: "https://holonarchic.atlassian.net/jira/software/projects/MUSE/boards/2" }
   - id: github
     kind: source-control
     provider: GitHub
     purpose: Repository
+    health: { status_page: "https://www.githubstatus.com" }
     links: { console: "https://github.com/holonarchic/mechanical-muse" }
   - id: deepseek
     kind: ai
     provider: DeepSeek
     purpose: "Model API for every agent: scene-setter, writer, evaluator"
+    # Reachability only: no key is sent, so a 401 means the API answered.
+    health: { url: "https://api.deepseek.com/models", expect: [401] }
     secret_ref: "env:DEEPSEEK_API_KEY (repo .env)"
     billing: "Paid runs need --spend and draw from workspace/budget.json"
     notes: "Tests use a fake DeepSeek API; not yet run against the real one"
