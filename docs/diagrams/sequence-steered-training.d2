@@ -1,0 +1,33 @@
+# alignment: {"id":"sequence-steered-training","status":"current","drawn_at":"0c5a3794a6b1438ccc8bf8c735fc6573ff8e370d","covers":["packages/engine/src/training.ts","packages/engine/src/server.ts","packages/engine/src/run.ts","packages/engine/src/packet.ts","packages/engine/src/client.ts","packages/engine/src/ui/**"],"depicts":["deepseek"]}
+...@_style
+
+title: "Sequence · steered training round — mechanical-muse\ndrawn at 0c5a379 · 2026-12-12" {class: title}
+
+seq: "" {
+  class: sequence
+  you: "You\nTraining page" {class: actor}
+  server: "Server\nserver.ts" {class: system}
+  trainer: "Trainer\ntraining.ts" {class: system}
+  run: "Run pipeline\npacket · log" {class: system}
+  ds: "DeepSeek API\ndeepseek-flash" {class: external}
+  ws: "Workspace\nprofile/training/" {class: store}
+
+  you -> server: "1. Start round" {class: sync}
+  server -> trainer: "2. startRound('steered')" {class: sync}
+  trainer -> run: "3. writer: draft each scene, 'before'" {class: sync}
+  run -> ds: "chat ×3" {class: sync}
+  trainer -> ws: "4. save drafts · state review" {class: sync}
+  you -> server: "5. highlight text + comment" {class: sync}
+  server -> trainer: "6. comment(), propose()" {class: sync}
+  trainer -> run: "7. evaluator: comments → 1–3 edits" {class: sync}
+  run -> ds: "chat" {class: sync}
+  trainer -> you: "8. edits proposed (or one question)" {class: sync}
+  you -> server: "9. approve edits (may change them)" {class: sync}
+  server -> trainer: "10. approve(): copy check, redraft()" {class: sync}
+  trainer -> run: "11. writer: redraft each scene, 'after'" {class: sync}
+  run -> ds: "chat ×3" {class: sync}
+  trainer -> you: "12. A/B pairs, order hidden · state compare" {class: sync}
+  you -> server: "13. pick the better version of each scene" {class: sync}
+  server -> trainer: "14. pick()" {class: sync}
+  trainer -> ws: "15. enough wins → edits kept in profile; else dropped · done" {class: sync}
+}

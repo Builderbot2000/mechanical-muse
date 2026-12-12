@@ -1,0 +1,44 @@
+# alignment: {"id":"containers","status":"current","drawn_at":"0c5a3794a6b1438ccc8bf8c735fc6573ff8e370d","covers":["packages/**","prompts/**"],"depicts":["deepseek"]}
+...@_style
+direction: down
+
+title: "Containers and components — mechanical-muse\ndrawn at 0c5a379 · 2026-12-12" {class: title}
+
+you: You {class: actor}
+
+pc: THIS COMPUTER {
+  class: boundary
+  ui: "Web UI\nui/index.html" {class: system}
+  server: "Server\nserver.ts · 127.0.0.1:4321" {class: system}
+  cli: "CLI\ncli.ts · muse <cmd>" {class: system}
+
+  engine: ENGINE {
+    class: boundary
+    trainer: "Trainer\ntraining.ts · fourway.ts" {class: system}
+    reader: "Reader\ninference.ts · tools.ts" {class: system}
+    library: "Library\nlibrary.ts · profiles.ts\nprofiles, references, works" {class: system}
+    run: "Run pipeline\npacket → log → call\nrun · client · limits · budget" {class: system}
+  }
+
+  core: "Core\npackages/core\nstory files, copy checks" {class: system}
+  workspace: "Workspace\nworkspace/ · not in git" {class: store}
+  env: ".env\nDEEPSEEK_API_KEY" {class: store}
+}
+
+deepseek: "DeepSeek API\ndeepseek-flash" {class: external}
+
+you -> pc.ui: browser {class: sync}
+you -> pc.cli: terminal {class: sync}
+pc.ui -> pc.server: HTTP JSON {class: sync}
+pc.cli -> pc.server: muse serve starts {class: runs-on}
+pc.server -> pc.engine.trainer: calls {class: sync}
+pc.server -> pc.engine.reader: calls {class: sync}
+pc.server -> pc.engine.library: profile edits {class: sync}
+pc.engine.trainer -> pc.engine.run: calls {class: sync}
+pc.engine.reader -> pc.engine.run: calls {class: sync}
+pc.engine.reader -> pc.core: uses {class: sync}
+pc.engine.library -> pc.workspace: reads / writes {class: sync}
+pc.core -> pc.workspace: works' story files {class: sync}
+pc.engine.run -> pc.workspace: packet logs {class: sync}
+pc.engine.run -> pc.env: API key {class: sync}
+pc.engine.run -> deepseek: HTTPS · streaming {class: sync}

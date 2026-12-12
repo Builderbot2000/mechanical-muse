@@ -1,0 +1,24 @@
+# alignment: {"id":"context","status":"current","drawn_at":"0c5a3794a6b1438ccc8bf8c735fc6573ff8e370d","covers":["packages/**","prompts/**","templates/**"],"depicts":["deepseek","github","jira"]}
+...@_style
+direction: right
+
+title: "System context — mechanical-muse\ndrawn at 0c5a379 · 2026-12-12" {class: title}
+
+you: "You\nwriter and developer" {class: actor}
+
+muse: "Mechanical Muse\nLocal app + muse CLI on 127.0.0.1\nTrain a style · read and grow a story\nLibrary of profiles, references, works" {class: system}
+
+deepseek: "DeepSeek API\ndeepseek-flash for all 10 agents\npaid, behind one budget · tests use a local fake" {class: external}
+
+dev: DEVELOPMENT {
+  class: boundary
+  github: "GitHub\nholonarchic/mechanical-muse" {class: external}
+  jira: "Jira\nproject MUSE · specs, history" {class: external}
+}
+
+you -> muse: trains styles · reads stories {class: sync}
+muse -> deepseek: chat · HTTPS {class: sync}
+you -> dev.github: pushes code {class: sync}
+you -> dev.jira: writes specs {class: sync}
+muse -> dev.github: source hosted on {class: runs-on}
+dev.jira -> muse: specifies {class: async}

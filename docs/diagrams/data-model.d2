@@ -1,0 +1,97 @@
+# alignment: {"id":"data-model","status":"current","drawn_at":"0c5a3794a6b1438ccc8bf8c735fc6573ff8e370d","covers":["packages/engine/src/library.ts","packages/engine/src/profiles.ts","packages/engine/src/training.ts","packages/engine/src/inference.ts","packages/engine/src/budget.ts","packages/engine/src/run.ts","packages/core/src/story.ts","templates/**"],"depicts":[]}
+...@_style
+direction: down
+
+title: "Data model (workspace files) — mechanical-muse\ndrawn at 0c5a379 · 2026-12-12" {class: title}
+
+reference: {
+  class: entity
+  label: "Reference · references/<name>/"
+  meta: meta.yml
+  chapters: chapters/NN.md
+  excluded: excluded chapters (benchmark)
+}
+profile: {
+  class: entity
+  label: "Profile · profiles/<name>/"
+  file: profile.yml
+  parents: "parents: [profile …]"
+  reference: reference (optional)
+  settings: "settings: only overrides"
+  items: "items: name → item"
+  history: history.jsonl (undo)
+}
+item: {
+  class: entity
+  label: "Item · inside profile.yml"
+  text: "text, with {{placeholders}}"
+  place: near-task · priority
+  examples: examples · excerpt
+  off: "off: switch inherited off"
+}
+budget: {
+  class: entity
+  label: "Budget · workspace/budget.json"
+  money: "limit ($) · spent ($)"
+  prices: prices per model
+  check: checked before every call
+}
+work: {
+  class: entity
+  label: "Work · works/<name>/"
+  profile: profile/ (own profile)
+  story: outline/ · manuscript/
+  state: "state/ characters, world, threads, timeline"
+  log: log/ flags · hand-edits
+}
+session: {
+  class: entity
+  label: "Training session · <profile>/training/"
+  prompts: "prompts: practice, held-back"
+  rounds: rounds (count)
+  glossary: glossary
+}
+round: {
+  class: entity
+  label: "Round · training/rounds/NN/"
+  mode: "mode steered | automatic"
+  kind: "kind edit | prune · state"
+  scenes: scenes · drafts before/after
+  proposals: proposals · tried edits
+  picks: "picks (you) · votes (comparer)"
+  result: "result kept | dropped"
+}
+take: {
+  class: entity
+  label: "Take · works/<name>/takes/<scene>/"
+  brief: brief.md
+  text: take N text
+  kept: "kept → manuscript/<scene>.md"
+}
+heldback: {
+  class: entity
+  label: "Held-back run · training/heldback/NN/"
+  after: after round N
+  each: "per prompt: pass, why"
+  passed: passed (all)
+}
+packet: {
+  class: entity
+  label: "Packet log · …/packets/*.json"
+  agent: agent · label · model
+  inc: included / omitted
+  msgs: messages · reply
+  usage: usage · duration
+}
+
+profile -> profile: parents (any number) {class: sync}
+profile -> reference: 0..1 {class: sync}
+profile -> item: 1..* {class: sync}
+work -> profile: own profile {class: sync}
+profile -> session: training {class: sync}
+session -> round: 1..* {class: sync}
+session -> heldback: held-back runs {class: sync}
+work -> take: takes {class: sync}
+round -> packet: packets {class: sync}
+take -> packet: packets (reader) {class: sync}
+packet -> budget: each call charged {class: async}

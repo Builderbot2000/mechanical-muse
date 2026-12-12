@@ -1,0 +1,29 @@
+# alignment: {"id":"state-round","status":"current","drawn_at":"0c5a3794a6b1438ccc8bf8c735fc6573ff8e370d","covers":["packages/engine/src/training.ts"],"depicts":[]}
+...@_style
+direction: down
+
+title: "State · training round — mechanical-muse\nRound.state in training.ts · drawn at 0c5a379 · 2026-12-12" {class: title}
+
+start: "" {shape: circle; width: 16; height: 16; style.fill: "#1F2328"}
+end: "" {shape: circle; width: 16; height: 16; style.fill: "#1F2328"; style.double-border: true}
+
+open: OPEN {
+  class: boundary
+  review: "review\n'before' drafts written" {class: system}
+  question: "question\nevaluator asked one" {class: system}
+  proposed: "proposed\nedits to try" {class: system}
+  compare: "compare\n'after' drafts written" {class: system}
+}
+done: "done\nresult kept | dropped" {class: system}
+
+start -> open.review: startRound {class: sync}
+open.review -> open.question: "propose(): asks" {class: sync}
+open.question -> open.question: asks again {class: sync}
+open.question -> open.proposed: "answer(), propose()" {class: sync}
+open.review -> open.proposed: "propose(): edits" {class: sync}
+open.proposed -> open.compare: approve, redraft {class: sync}
+open.review -> open.compare: "prune round: the removal is the edit" {class: sync}
+open.review -> done: "automatic: no rule passed term check" {class: sync}
+open.compare -> done: "picks or votes → kept | dropped" {class: sync}
+open -> done: "discard()" {class: async}
+done -> end {class: sync}

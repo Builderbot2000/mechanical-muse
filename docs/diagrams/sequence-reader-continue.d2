@@ -1,0 +1,36 @@
+# alignment: {"id":"sequence-reader-continue","status":"current","drawn_at":"0c5a3794a6b1438ccc8bf8c735fc6573ff8e370d","covers":["packages/engine/src/inference.ts","packages/engine/src/tools.ts","packages/engine/src/server.ts","packages/engine/src/run.ts","packages/engine/src/client.ts","packages/core/src/**"],"depicts":["deepseek"]}
+...@_style
+
+title: "Sequence · reader: continue and keep — mechanical-muse\ndrawn at 0c5a379 · 2026-12-12" {class: title}
+
+seq: "" {
+  class: sequence
+  you: "You\nReader page" {class: actor}
+  server: "Server\nserver.ts" {class: system}
+  reader: "Reader\ninference.ts" {class: system}
+  run: "Run pipeline\npacket · log" {class: system}
+  ds: "DeepSeek API\ndeepseek-flash" {class: external}
+  story: "Story files\nworks/<name>/" {class: store}
+
+  you -> server: "1. Continue (optional direction)" {class: sync}
+  server -> reader: "2. continue()" {class: sync}
+  reader -> story: "3. next scene id; outline, state, recent text, lore" {class: sync}
+  reader -> run: "4. planner: write the brief (tools)" {class: sync}
+  run -> ds: "chat" {class: sync}
+  run -> story: "5. brief.md via planner tools" {class: sync}
+  reader -> run: "6. writer: the scene from the brief" {class: sync}
+  run -> ds: "streamed" {class: sync}
+  reader -> story: "7. save take N · copy check → flag" {class: sync}
+  reader -> you: "8. take shown as it streams" {class: async}
+  you -> server: "9. Keep (Retry repeats 5–8)" {class: sync}
+  server -> reader: "10. keep(scene, take)" {class: sync}
+  reader -> story: "11. take joins manuscript/<scene>.md" {class: sync}
+  bg: "BACKGROUND · after keep" {
+    reader -> run: "12. continuity: contradictions?" {class: async}
+    run -> ds: "chat" {class: sync}
+    reader -> story: "13. fatal issues → flags" {class: sync}
+    reader -> run: "14. record-keeper: state updates (tools)" {class: async}
+    run -> ds: "chat" {class: sync}
+    run -> story: "15. state files rewritten · hand edits kept" {class: sync}
+  }
+}
